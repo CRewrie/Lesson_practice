@@ -395,3 +395,20 @@ label.kp input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
 .reveal.open .cover { display: none; }
 .reveal .cover { color: var(--muted); }
 .aida header.top h1 { font: 700 19px var(--ui); }
+
+/* AIDA2 exam simulation */
+.sim-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 5; }
+.clock { font: 700 20px var(--ui); font-variant-numeric: tabular-nums; padding: 4px 12px; border: 1px solid var(--line); border-radius: 99px; }
+.clock.low { color: var(--bad); border-color: var(--bad); }
+.sim-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 12px; }
+.sg { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 7px 0; font-size: 13px; cursor: pointer; position: relative; }
+.sg.done { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); border-color: var(--accent); }
+.sg.flag::after { content: "🚩"; position: absolute; top: -7px; right: -4px; font-size: 11px; }
+.sg.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+.sim-result { font: 800 30px var(--ui); letter-spacing: .12em; }
+.sim-result.pass { color: var(--good); }
+.sim-result.fail { color: var(--bad); }
+.sim-rev { border-left: 4px solid var(--line); }
+.sim-rev.ok { border-left-color: var(--good); }
+.sim-rev.no { border-left-color: var(--bad); }
+@media (max-width: 480px) { .sim-grid { grid-template-columns: repeat(6, 1fr); } }

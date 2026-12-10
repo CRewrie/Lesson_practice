@@ -104,7 +104,8 @@ Preparation for the theory part of the AIDA2 Freediver course, built from the AI
 - **327 cards** over all chapters (AIDA & course, physiology, breathing cycle, equalization, technique, hypoxia/LMC/BO, buddy system, rescue, risk reduction & DCI, equipment, disciplines, AIDA Green), each with its manual section.
 - **Exercises:** fill the gap (typed, small typos tolerated) · put in order (SAFE, BTT, blackout rescue, duck dive, recovery breathing …) · explain it (the manual's knowledge-review questions with a key-point checklist, pre-ticked from your typed answer) · scenarios & numbers (incl. calculated pressure, Boyle's law, surface intervals) · true or false with the reason.
 - **Spaced repetition** per card; due and weak cards come first, missed cards return in the same round, and a review button collects everything due.
-- **Practice exam:** 30 multiple-choice questions spread over the chapters, marked at the end with a review of the mistakes. The real exam's format and pass mark may differ.
+- **AIDA2 exam simulation** (`aida2/exam.js`): 100 exam-style single-best-answer questions; each attempt draws 30 by a chapter blueprint (safety chapters weigh most), 45-minute timer, flag & question grid, no feedback until submission, pass mark 75 %, results by chapter, full review with explanations and manual sections, and a button that trains the weak chapters. The 75 % pass mark is AIDA's; question count, time limit and wording are a simulation — the instructor sets the real exam.
+- **Quick quiz:** 30 multiple-choice questions built from the cards, marked at the end.
 - **Key numbers:** all limits and numbers on one cover-and-reveal sheet.
 
 ## Voices
