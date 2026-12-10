@@ -94,7 +94,18 @@ Exercises: make the form · in context (one gap) · こと or の? · fix the wo
 - `ni/`: the に Dojo, with its own scene generator.
 - `yori/`: the より Dojo, with its comparison data sets.
 - `nouns/`: the こと・の・さ Dojo.
+- `aida2/`: the AIDA2 theory trainer (standalone engine, English).
 - `questions/`: the Question Dojo. It uses the shared helpers but has its own dashboard and scheduler.
+
+## AIDA2 theory trainer (`aida2/`) — English
+
+Preparation for the theory part of the AIDA2 Freediver course, built from the AIDA2 manual (v2.2, 2026). It does not use the Japanese engine; it has its own small engine in the same look.
+
+- **327 cards** over all chapters (AIDA & course, physiology, breathing cycle, equalization, technique, hypoxia/LMC/BO, buddy system, rescue, risk reduction & DCI, equipment, disciplines, AIDA Green), each with its manual section.
+- **Exercises:** fill the gap (typed, small typos tolerated) · put in order (SAFE, BTT, blackout rescue, duck dive, recovery breathing …) · explain it (the manual's knowledge-review questions with a key-point checklist, pre-ticked from your typed answer) · scenarios & numbers (incl. calculated pressure, Boyle's law, surface intervals) · true or false with the reason.
+- **Spaced repetition** per card; due and weak cards come first, missed cards return in the same round, and a review button collects everything due.
+- **Practice exam:** 30 multiple-choice questions spread over the chapters, marked at the end with a review of the mistakes. The real exam's format and pass mark may differ.
+- **Key numbers:** all limits and numbers on one cover-and-reveal sheet.
 
 ## Voices
 
