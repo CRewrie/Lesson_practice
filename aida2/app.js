@@ -127,6 +127,7 @@ function dash() {
     </div>
     <div class="path" style="margin-top:12px">
       <a class="tile" href="#/sim"><span class="ico">🎓</span><h4>AIDA2 exam simulation</h4><p>Like the real thing: 30 questions with diagrams and scenarios, 45 min, pass at 75 %. Or learn mode with explanations. ${(state.sims || []).length ? `Last: ${state.sims[state.sims.length - 1].pct}%` : ""}</p></a>
+      <a class="tile" href="#/learn"><span class="ico">📖</span><h4>Learn mode</h4><p>Exam-style questions without a timer — the explanation comes right after each answer.</p></a>
       <a class="tile" href="#/exam"><span class="ico">📝</span><h4>Quick quiz</h4><p>30 multiple-choice questions from your cards across all chapters, marked at the end. ${state.best ? `Best: ${state.best}%` : ""}</p></a>
       <a class="tile" href="#/figs"><span class="ico">📐</span><h4>Diagrams</h4><p>Pressure, the ear, the breathing cycle, O₂ and CO₂, buddy position, rescue — each explained.</p></a>
       <a class="tile" href="#/numbers"><span class="ico">🔢</span><h4>Key numbers</h4><p>All the numbers and limits on one sheet — cover, recall, reveal.</p></a>
@@ -337,7 +338,7 @@ function numbers() {
 function route() {
   keyHandler = null;
   const r = location.hash.replace(/^#\/?/, "");
-  ({ round: () => round(false), due: () => round(true), exam, numbers, sim: simIntro, figs: figsPage }[r] || dash)();
+  ({ round: () => round(false), due: () => round(true), exam, numbers, sim: simIntro, learn: simLearn, figs: figsPage }[r] || dash)();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
