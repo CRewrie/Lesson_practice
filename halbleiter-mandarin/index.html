@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>半導體中文學習室</title>
-<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio and a quiz. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
+<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio, a quiz and free-text questions that Claude grades. Lessons, answers and saved words are kept in a personal library. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
@@ -111,6 +111,25 @@ ol.quiz li{font-family:var(--zh)}
 .tools select,.tools label{font-size:15px}
 .tools select{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
 .tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);vertical-align:middle}
+.rc{background:var(--panel);border-radius:12px;padding:14px 16px;margin-top:14px}
+.rq{font-family:var(--zh);font-size:17px;font-weight:500}
+.rta{display:block;width:100%;min-height:110px;background:#fff;color:#0b1433;border:0;border-radius:10px;padding:10px 12px;font:17px/1.6 var(--zh);resize:vertical;margin:6px 0 10px}
+.rc .stop{min-height:44px;font-family:var(--zh)}
+.rmsg{color:#ff9a86;font-size:14px;font-family:var(--zh)}
+.fbx{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-family:var(--zh)}
+.score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.score b{font:800 34px "Red Hat Display",sans-serif}.vd{margin-left:10px;color:var(--yel);font-weight:700}
+.meter{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}.meter i{display:block;height:100%;background:var(--teal)}
+.lbl{font-weight:700;margin:12px 0 2px}.lbl.ok{color:var(--teal)}.lbl.no{color:#ff9a86}
+.fbx ul,.mdl ul{margin:4px 0;padding-left:1.3em}
+.corr div{padding:4px 0}.corr s{color:#ff9a86}.corr b{color:var(--teal);font-weight:600}.corr .de{display:block}
+.mdl{border-top:1px dashed var(--line);margin-top:12px;padding-top:8px;font-family:var(--zh)}
+.mdl[hidden]{display:none}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--panel);border-radius:10px;border:1px solid transparent}
+.li.cur{border-color:var(--yel)}
+.lo{text-align:left;background:none;border:0;padding:12px 14px;display:grid;gap:2px}.lo b{font-family:var(--zh);font-size:17px}.lo span{font-size:13px;color:var(--mut);font-family:var(--zh)}
+.ld{background:none;border:0;border-left:1px solid var(--line);padding:0 12px;color:var(--mut);font-family:var(--zh);font-size:13px;min-width:72px}.ld.arm{color:#ff9a86}
+#sync{color:var(--mut);font-size:14px;margin:4px 0 0}
 footer{color:var(--mut);font-size:14px}
 </style>
 </head>
@@ -137,6 +156,7 @@ footer{color:var(--mut);font-size:14px}
   </form>
   <div class="chips" id="presets"></div>
   <div id="status" role="status"></div>
+  <p id="sync"></p>
  </div>
 </header>
 
@@ -227,7 +247,23 @@ footer{color:var(--mut);font-size:14px}
  </div>
 </section>
 
-<section class="band" id="words" style="background:#0e1a42;border-top:1px solid var(--line)">
+<section class="band" id="review" style="border-top:1px solid var(--line)">
+ <div class="wrap">
+  <div class="tools" style="justify-content:space-between"><h2>隨機複習</h2><button type="button" class="go" id="rvb">抽一題</button></div>
+  <p class="de">Zufällige Freitext-Frage aus allen Lektionen – unbeantwortete und schwache Fragen kommen öfter dran.</p>
+  <div id="rv"></div>
+ </div>
+</section>
+
+<section class="band" id="library" style="background:#0e1a42;border-top:1px solid var(--line)">
+ <div class="wrap">
+  <h2>我的課程庫</h2>
+  <p class="de">Alle erzeugten Lektionen mit Fortschritt – gespeichert in deinem Claude-Konto, auch nach Pausen und auf anderen Geräten.</p>
+  <div class="lib" id="libl"></div>
+ </div>
+</section>
+
+<section class="band" id="words" style="border-top:1px solid var(--line)">
  <div class="wrap">
   <div class="tools" style="justify-content:space-between">
    <h2>我的生詞本</h2>
@@ -372,10 +408,92 @@ const SAMPLE={sample:true,topic:'MOSFET',title:'MOSFET：用電壓控制的開�
  {q:'MOSFET 的閘極電流為什麼幾乎是零？',options:['因為閘極下面有一層絕緣的氧化層','因為閘極是用半導體做的','因為汲極電壓太低','因為通道裡沒有電子'],answer:0,explain:'氧化層是絕緣體，所以閘極只靠電場控制通道，幾乎沒有直流電流。'},
  {q:'NMOS 在什麼條件下進入飽和區？',options:['V_GS < V_th','V_GS > V_th 且 V_DS ≥ V_GS − V_th','V_GS > V_th 且 V_DS 很小','V_DS = 0'],answer:1,explain:'通道必須先形成（V_GS > V_th），而且 V_DS 夠大，讓汲極端的通道被夾止。'},
  {q:'CMOS 反相器輸入為 1 時，哪一個電晶體導通？',options:['PMOS','NMOS','兩個都導通','兩個都截止'],answer:1,explain:'高電壓讓 NMOS 導通、PMOS 截止，輸出被拉到地。'}],
+ recall:[
+ {q:'請用自己的話說明：為什麼 MOSFET 被叫做「場效」電晶體？',points:['閘極和通道之間有絕緣的氧化層','閘極電壓產生電場','電場控制通道和電流，閘極幾乎沒有電流'],model:'因為閘極和半導體之間隔著一層絕緣的氧化層，閘極不會直接把電流送進去。加在閘極上的電壓會產生電場，這個電場吸引電子，在表面形成通道，進而控制源極和汲極之間的電流。'},
+ {q:'NMOS 從截止區到飽和區，通道會發生什麼變化？請說明 V_GS 和 V_DS 的作用。',points:['V_GS < V_th 時沒有通道','V_GS > V_th 時形成 N 型通道','V_DS 小：線性區，像電阻','V_DS ≥ V_GS − V_th：汲極端夾止，進入飽和區'],model:'V_GS 小於臨界電壓時沒有通道，電晶體截止。V_GS 超過 V_th 以後，閘極下方吸引電子，形成 N 型通道。V_DS 很小時，通道從源極連到汲極，像一個電阻，這是線性區。V_DS 大於 V_GS − V_th 時，靠近汲極的通道被夾止，電流幾乎不再增加，這就是飽和區。'},
+ {q:'為什麼 CMOS 反相器的靜態功耗很低？',points:['PMOS 和 NMOS 串聯在 V_DD 和地之間','穩定狀態下總有一個電晶體截止','沒有從 V_DD 到地的直流路徑'],model:'在 CMOS 反相器裡，PMOS 和 NMOS 串聯在 V_DD 和地之間。輸入穩定在 0 或 1 的時候，總有一個電晶體是截止的，所以從 V_DD 到地沒有直流電流的路徑，靜態功耗非常低。只有在切換的瞬間才會消耗比較多的功率。'}],
  next:['CMOS 反相器的電壓轉換曲線','PN 接面','FinFET 鰭式電晶體','短通道效應']};
 
+/* ---------- persistence ---------- */
+SAMPLE.id='sample';
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const A=x=>Array.isArray(x)?x:[];
+const dbP=claudeUse('db'),userP=claudeUse('user');
+let DB=null,BASE='',LES=null,CURID=store.get('cur',null);
+let LIB=new Map(),WORDS=new Map();
+store.get('hist',[]).forEach(L=>{if(L&&L.id!=null){L.id=String(L.id);LIB.set(L.id,L)}});
+store.get('sw',[]).forEach(w=>{if(w&&w.zh)WORDS.set(w.zh,w)});
+{const s=store.get('sampleState',null);if(s){SAMPLE.qs=s.qs||{};SAMPLE.rs=s.rs||{};SAMPLE.answers=A(s.answers)}}
+const created=L=>+(L.created||L.id)||0;
+const sortedLib=()=>[...LIB.values()].sort((a,b)=>created(b)-created(a));
+function cacheLocal(){
+ const a=sortedLib();
+ try{localStorage.setItem('hist',JSON.stringify(a))}catch(e){try{localStorage.setItem('hist',JSON.stringify(a.slice(0,5)))}catch(x){}}
+ store.set('sw',[...WORDS.values()]);
+ store.set('sampleState',{qs:SAMPLE.qs||{},rs:SAMPLE.rs||{},answers:SAMPLE.answers||[]});
+}
+const pend=new Map(),inflight=new Set();
+const pending=p=>pend.has(p)||inflight.has(p);
+function put(path,data){if(!DB)return;pend.set(path,data);flush(path)}
+function del(path){if(!DB)return;pend.set(path,null);flush(path)}
+async function flush(path){
+ if(inflight.has(path)||!pend.has(path))return;
+ const d=pend.get(path);pend.delete(path);inflight.add(path);
+ try{if(d===null)await DB.doc(path).delete();else await DB.doc(path).set(d);sync('ok')}catch(e){sync('err',e)}
+ inflight.delete(path);flush(path);
+}
+const lPath=id=>BASE+'/lists/lessons/L'+id;
+const wid=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return 'w'+h.toString(36)};
+const saveT={};
+function saveLesson(L,now){
+ clearTimeout(saveT[L.id]);
+ const go=()=>{cacheLocal();put(lPath(L.id),L.sample?{id:'sample',qs:L.qs||{},rs:L.rs||{},answers:L.answers||[]}:clone(L))};
+ if(now)go();else saveT[L.id]=setTimeout(go,1200);
+}
+function setCur(id){CURID=id;store.set('cur',id);put(BASE+'/state',{cur:id})}
+function sync(s,e){
+ const el=$('#sync');
+ if(s==='ok')el.textContent=`已同步到你的 Claude 帳號 · ${LIB.size} 課 · ${WORDS.size} 個生詞 (gespeichert)`;
+ else if(s==='err')el.textContent='雲端儲存失敗，資料暫存在這個瀏覽器。'+(e&&e.message?' '+e.message:'');
+ else el.textContent=s;
+}
+(async()=>{
+ const [db,u]=await Promise.all([dbP,userP]);
+ let uid=null;try{uid=u&&await u.id()}catch(e){}
+ if(!db||!uid){sync('只儲存在這個瀏覽器（在 claude.ai 登入後才會雲端同步）');return}
+ DB=db;BASE='data/users/'+uid;sync('正在讀取你的課程…');
+ const to=setTimeout(()=>sync('雲端讀取逾時，暫時使用這個瀏覽器的資料'),10000);
+ db.doc(BASE+'/state').get().then(s=>{const c=s.exists&&s.data().cur;if(c){CURID=String(c);store.set('cur',CURID);if(LES&&LES.sample&&LIB.has(CURID))render(LIB.get(CURID))}}).catch(()=>{});
+ let lFirst=true,booted=false;
+ db.collection(BASE+'/lists/lessons').onSnapshot(snap=>{
+  const fc=!!(snap.metadata&&snap.metadata.fromCache);
+  if(fc&&!snap.docs.length)return;
+  clearTimeout(to);
+  const remote=new Map();let st=null;
+  snap.docs.forEach(d=>{const v=d.data();if(!v||v.id==null)return;if(v.id==='sample')st=v;else remote.set(String(v.id),v)});
+  if(fc||lFirst){for(const [id,L] of LIB)if(!remote.has(id)){remote.set(id,L);if(!fc)put(lPath(id),clone(L))}}
+  if(lFirst&&!fc){lFirst=false;if(st&&!SAMPLE.touched){SAMPLE.qs=clone(st.qs)||{};SAMPLE.rs=clone(st.rs)||{};SAMPLE.answers=A(clone(st.answers));if(LES&&LES.sample)render(SAMPLE)}}
+  const next=new Map();
+  for(const [id,v] of remote)next.set(id,LES&&LES.id===id?LES:(LIB.get(id)===v?v:clone(v)));
+  for(const [id,L] of LIB)if(!next.has(id)&&pending(lPath(id)))next.set(id,L);
+  LIB=next;renderLib();cacheLocal();sync('ok');
+  if(!booted&&!fc){booted=true;if(LES&&LES.sample&&CURID&&LIB.has(CURID))render(LIB.get(CURID))}
+ },e=>{clearTimeout(to);sync('err',e)});
+ let wFirst=true;
+ db.collection(BASE+'/lists/words').onSnapshot(snap=>{
+  const fc=!!(snap.metadata&&snap.metadata.fromCache);
+  if(fc&&!snap.docs.length)return;
+  const r=new Map();
+  snap.docs.forEach(d=>{const v=d.data();if(v&&v.zh)r.set(v.zh,{zh:v.zh,pinyin:v.pinyin||'',zhuyin:v.zhuyin||'',de:v.de||'',t:v.t||0})});
+  if(fc||wFirst){for(const [k,w] of WORDS)if(!r.has(k)){r.set(k,w);if(!fc)put(BASE+'/lists/words/'+wid(k),w)}}
+  if(!fc)wFirst=false;
+  for(const [k,w] of WORDS)if(!r.has(k)&&pending(BASE+'/lists/words/'+wid(k)))r.set(k,w);
+  WORDS=r;renderWords();markSaved();cacheLocal();sync('ok');
+ },e=>sync('err',e));
+})();
+
 /* ---------- lesson rendering ---------- */
-let LES=null,SAY=[];
+const SAY=[];
 const fmt=(s,terms)=>{
  let h=esc(s);
  if(terms&&terms.length){
@@ -395,47 +513,79 @@ function svgNode(s){
  return svg;
 }
 const sayBtn=(text,label='朗讀')=>{SAY.push(text);return `<button type="button" class="spk" data-s="${SAY.length-1}">${SPK}${label}</button>`};
+function fbHTML(f){
+ const sc=Math.max(0,Math.min(100,Math.round(+f.score||0)));
+ return `<div class="fbx"><div class="score"><b>${sc}</b><span>/100</span><span class="vd">${esc(f.verdict)}</span></div><div class="meter"><i style="width:${sc}%"></i></div>
+ ${A(f.got).length?`<p class="lbl ok">答對的重點</p><ul>${A(f.got).map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
+ ${A(f.missing).length?`<p class="lbl no">缺少或不正確</p><ul>${A(f.missing).map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
+ ${A(f.language).length?`<p class="lbl">中文修改</p><div class="corr">${A(f.language).map(c=>`<div><s>${esc(c.wrong)}</s> → <b>${esc(c.right)}</b><span class="de">${esc(c.note_de)}</span></div>`).join('')}</div>`:''}
+ ${f.improved?`<p class="lbl">更自然的說法</p><p>${fmt(f.improved)} ${sayBtn(f.improved)}</p>`:''}
+ ${f.feedback_de?`<p class="de">${esc(f.feedback_de)}</p>`:''}</div>`;
+}
+function recallHTML(L,i){
+ const r=L.recall[i],s=(L.rs||{})[i]||{};
+ return `<div class="rc" data-l="${esc(L.id)}" data-i="${i}"><p class="rq">${i+1}. ${fmt(r.q,L.vocab)} ${sayBtn(r.q)}</p>
+ <textarea class="rta" id="ra-${esc(L.id)}-${i}" rows="4" aria-label="你的回答" placeholder="用中文回答（可以混一點拼音或德文）…">${esc(s.a||'')}</textarea>
+ <div class="tools"><button type="button" class="go grade">請 Claude 批改</button><button type="button" class="stop model">${s.show?'隱藏參考答案':'看參考答案'}</button><span class="rmsg"></span></div>
+ <div class="fb">${s.fb?fbHTML(s.fb):''}</div>
+ <div class="mdl"${s.show||s.fb?'':' hidden'}><p class="de">參考答案 · Musterlösung</p><p>${fmt(r.model,L.vocab)} ${sayBtn(r.model)}</p>${A(r.points).length?`<ul>${A(r.points).map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>`:''}</div></div>`;
+}
+function markQuiz(li,q,o){li.querySelectorAll('.opt').forEach((b,j)=>{b.classList.remove('ok','no');if(j===q.answer)b.classList.add('ok')});if(o!==q.answer){const b=li.querySelectorAll('.opt')[o];if(b)b.classList.add('no')}li.querySelector('.ex').hidden=false}
 function render(L){
- LES=L;SAY=[];const V=L.vocab||[],saved=new Set(store.get('sw',[]).map(w=>w.zh));
- const secs=(L.sections||[]).map((s,i)=>`<section class="sec"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}</h3><div class="body">${String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('')}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}${s.svg?`<figure class="paper" data-f="${i}"><figcaption>${esc(s.caption)}</figcaption></figure>`:''}</section>`).join('');
- const voc=V.map((v,i)=>`<div class="vrow"><button type="button" class="vc" data-v="${i}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv${saved.has(v.zh)?' on':''}" data-w="${i}">${saved.has(v.zh)?'已存':'＋存'}</button></div>`).join('');
- const quiz=(L.quiz||[]).map((q,i)=>`<li>${fmt(q.q)}<div class="opts">${(q.options||[]).map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}">${fmt(o)}</button>`).join('')}</div><p class="ex" hidden>${fmt(q.explain)}</p></li>`).join('');
- const nxt=(L.next||[]).map(t=>`<button type="button" class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
- const hist=store.get('hist',[]);
+ LES=L;const V=A(L.vocab);
+ const secs=A(L.sections).map((s,i)=>`<section class="sec"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}</h3><div class="body">${String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('')}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}${s.svg?`<figure class="paper" data-f="${i}"><figcaption>${esc(s.caption)}</figcaption></figure>`:''}</section>`).join('');
+ const voc=V.map((v,i)=>`<div class="vrow"><button type="button" class="vc" data-v="${i}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv" data-w="${i}">＋存</button></div>`).join('');
+ const quiz=A(L.quiz).map((q,i)=>`<li>${fmt(q.q)}<div class="opts">${A(q.options).map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}">${fmt(o)}</button>`).join('')}</div><p class="ex" hidden>${fmt(q.explain)}</p></li>`).join('');
+ const rec=A(L.recall).length?A(L.recall).map((r,i)=>recallHTML(L,i)).join(''):'<p class="empty">這一課還沒有簡答題。</p><button type="button" class="go" id="mkrec">請 Claude 出簡答題</button>';
+ const nxt=A(L.next).map(t=>`<button type="button" class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
  $('#lesson').innerHTML=`<div class="lh"><p class="tag">${L.sample?'範例課程（預先寫好）· Beispiellektion':'由 Claude 生成 · '+esc(L.level||'')}</p><h2>${esc(L.title)}</h2><p class="de">${esc(L.title_de)}</p><p class="sum">${fmt(L.summary,V)} ${sayBtn(L.title+'。'+L.summary)}</p><p class="de tr">${esc(L.summary_de)}</p></div>
  <div class="cols"><div>${secs}
  <section class="sec"><h3>小測驗</h3><ol class="quiz">${quiz}</ol></section>
+ <section class="sec"><h3>主動回想：用自己的話回答</h3><p class="de">Freitext-Fragen für aktives Erinnern. Claude bewertet Inhalt und Chinesisch. Entwürfe werden automatisch gespeichert.</p>${rec}</section>
  <section class="sec"><h3>還有問題嗎？</h3><p class="de">Nachfrage zu diesem Thema – auch „請畫出…的電路圖“ (bitte zeichne den Schaltplan von …) funktioniert.</p>
  <form id="fu" autocomplete="off"><input id="fq" aria-label="問題" placeholder="例如：請畫出共源極放大器的電路圖"><button class="go">提問</button></form><div id="fa"></div></section></div>
  <aside class="side"><div><h3>生詞</h3><p class="de">Antippen zum Anhören · im Text unterstrichene Wörter sind anklickbar</p><div class="vocab">${voc}</div></div>
- ${nxt?`<div><h3>接下來可以學</h3><div class="chips">${nxt}</div></div>`:''}
- ${hist.length?`<div><h3>之前的課程</h3><div class="chips">${hist.map((h,i)=>`<button type="button" class="chip" data-h="${i}">${esc(h.title)}</button>`).join('')}${L.sample?'':'<button type="button" class="chip" data-h="sample">範例：MOSFET</button>'}</div></div>`:''}
- </aside></div>`;
+ ${nxt?`<div><h3>接下來可以學</h3><div class="chips">${nxt}</div></div>`:''}</aside></div>`;
  document.querySelectorAll('figure[data-f]').forEach(f=>{const n=svgNode(L.sections[+f.dataset.f].svg);if(n)f.prepend(n);else f.remove()});
- (L.answers||[]).forEach(a=>addAns(a,false));
+ Object.entries(L.qs||{}).forEach(([i,o])=>{const q=A(L.quiz)[+i],li=document.querySelectorAll('ol.quiz > li')[+i];if(q&&li)markQuiz(li,q,+o)});
+ A(L.answers).forEach(a=>addAns(a,false));
+ markSaved();renderLib();
+}
+function markSaved(){if(!LES)return;document.querySelectorAll('.sv[data-w]').forEach(b=>{const v=A(LES.vocab)[+b.dataset.w],on=!!(v&&WORDS.has(v.zh));b.classList.toggle('on',on);b.textContent=on?'已存':'＋存'})}
+
+/* ---------- library ---------- */
+function renderLib(){
+ const a=sortedLib(),cur=LES&&LES.id;
+ const item=L=>{const qn=A(L.quiz).length,qc=Object.entries(L.qs||{}).filter(([i,o])=>A(L.quiz)[+i]&&+o===L.quiz[+i].answer).length,rn=A(L.recall).length,rd=Object.values(L.rs||{}).filter(r=>r&&r.fb).length;
+  const d=L.sample?'範例':new Date(created(L)).toLocaleDateString('de-DE');
+  return `<div class="li${cur===L.id?' cur':''}"><button type="button" class="lo" data-open="${esc(L.id)}"><b>${esc(L.title)}</b><span>${esc(d)} · 測驗 ${qc}/${qn} · 簡答 ${rd}/${rn}</span></button>${L.sample?'':`<button type="button" class="ld" data-del="${esc(L.id)}">刪除</button>`}</div>`};
+ $('#libl').innerHTML=a.map(item).join('')+item(SAMPLE);
 }
 
 /* ---------- follow-up answers ---------- */
 function addAns(a,save=true){
  const d=document.createElement('div');d.className='ans';
- d.innerHTML=`<p class="q">問：${esc(a.q)}</p>${String(a.zh||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,LES.vocab)}</p>`).join('')} ${sayBtn(a.zh)}${a.de?`<p class="de tr">${fmt(a.de)}</p>`:''}`;
+ d.innerHTML=`<p class="q">問：${esc(a.q)}</p>${String(a.zh||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,A(LES.vocab))}</p>`).join('')} ${sayBtn(a.zh)}${a.de?`<p class="de tr">${fmt(a.de)}</p>`:''}`;
  const n=svgNode(a.svg);if(n){const f=document.createElement('figure');f.className='paper';f.append(n);d.append(f)}
  $('#fa').prepend(d);
- if(save&&!LES.sample){LES.answers=[...(LES.answers||[]),a];saveCur()}
+ if(save){LES.answers=[...A(LES.answers),a];if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true)}
 }
-function saveCur(){const h=store.get('hist',[]);const i=h.findIndex(x=>x.id===LES.id);if(i>=0){h[i]=LES;store.set('hist',h)}}
 
 /* ---------- Claude calls ---------- */
 const st=$('#status');
 let ctrl=null;
 function busy(msg){st.className='';st.innerHTML=`<span>${esc(msg)}</span><span class="bar"><i></i></span><button type="button" class="stop" id="stopB">取消</button>`;$('#stopB').onclick=()=>ctrl&&ctrl.abort()}
-function fail(e){st.className='err';const c=e&&e.code;st.textContent=c==='not_granted'?'你沒有允許這個頁面使用 Claude。(Zugriff auf Claude nicht erlaubt.)':c==='rate_limited'?'目前使用次數太多，請稍後再試。(Limit erreicht – bitte später erneut.)':e&&e.name==='AbortError'||c==='aborted'?'已取消。':'出了點問題：'+(e&&e.message||e)}
+function errText(e){const c=e&&e.code;return c==='not_granted'?'你沒有允許這個頁面使用 Claude。(Zugriff auf Claude nicht erlaubt.)':c==='rate_limited'?'目前使用次數太多，請稍後再試。(Limit erreicht – bitte später erneut.)':(e&&e.name==='AbortError')||c==='aborted'?'已取消。':'出了點問題：'+(e&&e.message||e)}
+function fail(e){st.className='err';st.textContent=errText(e)}
 function parseJ(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('回答格式不正確，請再試一次。');return JSON.parse(t.slice(a,b+1))}
 const RULES=`Write in Taiwanese Mandarin using TRADITIONAL characters only (繁體中文) and Taiwan's standard engineering terminology (e.g. 電晶體, 半導體, 閘極, 源極, 汲極, 基板, 臨界電壓, 晶圓, 製程, 微影, 蝕刻, 介電質, 積體電路, 二極體, 雙極性接面電晶體, 記憶體, 電洞, 空乏區, 能帶), never Simplified characters or mainland terms (not 晶体管, 漏极, 阈值, 芯片, 光刻 etc.). Keep abbreviations like MOSFET, CMOS, FinFET where Taiwanese engineers use them. Write subscripts with an underscore: V_GS, I_D, V_th. No markdown.`;
 const SVGR=`SVG rules: one <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 W H'> with W between 400 and 720, no width/height attributes, drawn for a white background (no background rect), using only rect, circle, ellipse, line, polyline, polygon, path, text, tspan, g, defs, marker. No <style>, no script, no foreignObject, no images, no class attributes. Use fill/stroke attributes with only these colors: ink #1b2430, n-type/electrons blue #1f6feb, p-type/holes red #d1495b, metal/gate amber #c98a12, oxide/insulator #9aa5b8 or light #e6eaf2, highlight teal #0e9f9a. Circuit schematics use standard symbols (MOSFET with gate, drain, source and arrow, zigzag resistors, capacitors, V_DD bar and ground symbol, current arrows, dots on junctions) and orthogonal wires. Labels in traditional Chinese (short English in parentheses allowed), font-size 13-16, font-family 'Noto Sans TC, sans-serif'; labels must never overlap lines, shapes or other labels; leave generous spacing. Prefix every id with a unique figure prefix (e.g. s2-arrow). Keep each SVG under 4500 characters and use single quotes for SVG attributes so the JSON stays valid.`;
+const RECALL=`"recall": [3 items {"q": zh open question that makes the learner explain a mechanism, cause or comparison in their own words (not yes/no, not answerable with one word), "points": [2 to 4 short zh key points a good answer must contain], "model": zh model answer in 2 to 4 sentences at the learner's level}]`;
+const lessonCtx=L=>JSON.stringify({title:L.title,sections:A(L.sections).map(s=>({heading:s.heading,body:s.body}))}).slice(0,6000);
 async function gen(topic){
  topic=topic.trim();if(!topic){$('#topic').focus();return}
- const sample=await (busy('連線到 Claude…'),sampleP);
+ busy('連線到 Claude…');
+ const sample=await sampleP;
  if(!sample){st.className='err';st.textContent='這個頁面需要在 claude.ai 上開啟，才能請 Claude 生成課程。(Nur auf claude.ai verfügbar.)';return}
  const lv=$('#lv').value,dp=$('#dp').value;
  ctrl=new AbortController();$('#goBtn').disabled=true;
@@ -450,6 +600,7 @@ Return ONLY one JSON object with exactly these keys:
 "sections": [3 to 5 items {"heading": zh, "body": zh text with paragraphs separated by \\n, "de": German translation of the body, "svg": "" or one SVG figure, "caption": zh caption of the figure or ""}],
 "vocab": [8 to 12 items {"zh": term in traditional characters exactly as it appears in the text, "pinyin": with tone marks, "zhuyin": 注音符號 with tone marks, "de": German meaning}],
 "quiz": [4 items {"q": zh question, "options": [4 zh strings], "answer": index 0-3, "explain": short zh explanation}],
+${RECALL},
 "next": [4 related zh topic names]}
 
 Figures: at least 2 sections must contain an svg. If the topic involves circuits or devices, at least one figure is a circuit schematic with labeled nodes and values; device topics also get a labeled cross-section; process topics get step-by-step process drawings; physics topics get band diagrams or graphs with labeled axes.
@@ -457,13 +608,11 @@ ${SVGR}`;
  try{
   const r=await sample(prompt,{modelTier:'complex',signal:ctrl.signal,onText:({text})=>{const m=st.querySelector('span');if(m)m.textContent=`Claude 正在撰寫「${topic}」… 已收到 ${text.length} 字元`}});
   const L=parseJ(r.text);
-  if(!Array.isArray(L.sections)||!L.sections.length)throw new Error('課程內容是空的，請再試一次。');
-  L.id=Date.now();L.topic=topic;L.level=$('#lv').selectedOptions[0].textContent+' · '+$('#dp').selectedOptions[0].textContent;
-  const h=store.get('hist',[]).filter(x=>x.topic!==topic);h.unshift(L);
-  let keep=h.slice(0,10);store.set('hist',keep);
-  if(store.get('hist',[]).length!==keep.length){keep=h.slice(0,4);store.set('hist',keep)}
-  store.set('cur',L.id);
-  render(L);st.className='';st.textContent='完成！';
+  if(!A(L.sections).length)throw new Error('課程內容是空的，請再試一次。');
+  L.created=Date.now();L.id=String(L.created);L.topic=topic;L.level=$('#lv').selectedOptions[0].textContent+' · '+$('#dp').selectedOptions[0].textContent;
+  L.qs={};L.rs={};L.answers=[];
+  LIB.set(L.id,L);saveLesson(L,true);setCur(L.id);
+  render(L);st.className='';st.textContent='完成！課程已儲存。';
   $('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'});
  }catch(e){fail(e)}finally{$('#goBtn').disabled=false;ctrl=null}
 }
@@ -472,8 +621,7 @@ async function ask(q){
  const sample=await sampleP;
  if(!sample){st.className='err';st.textContent='這個頁面需要在 claude.ai 上開啟。';return}
  ctrl=new AbortController();busy('Claude 正在回答…');
- const ctx=JSON.stringify({title:LES.title,sections:(LES.sections||[]).map(s=>({heading:s.heading,body:s.body}))}).slice(0,6000);
- const prompt=`You are a semiconductor engineering tutor for a German native speaker learning Taiwanese Mandarin. Current lesson (JSON): ${ctx}
+ const prompt=`You are a semiconductor engineering tutor for a German native speaker learning Taiwanese Mandarin. Current lesson (JSON): ${lessonCtx(LES)}
 Learner's Mandarin level: ${$('#lv').value}. Technical depth: ${$('#dp').value}.
 Learner's question: ${q}
 ${RULES}
@@ -485,8 +633,69 @@ ${SVGR}`;
   const a=parseJ(r.text);a.q=q;addAns(a);st.textContent='';$('#fq').value='';
  }catch(e){fail(e)}finally{ctrl=null}
 }
+async function mkRecall(btn){
+ const L=LES,sample=await sampleP;
+ if(!sample){st.className='err';st.textContent='這個頁面需要在 claude.ai 上開啟。';return}
+ btn.disabled=true;btn.textContent='Claude 正在出題…';
+ try{
+  const r=await sample(`You write active-recall questions for a German native speaker learning semiconductor engineering in Taiwanese Mandarin. Lesson (JSON): ${lessonCtx(L)}
+Learner's Mandarin level: ${$('#lv').value}. ${RULES}
+Return ONLY one JSON object: {${RECALL}}`,{modelTier:'default'});
+  const j=parseJ(r.text);if(!A(j.recall).length)throw new Error('沒有收到題目。');
+  L.recall=j.recall;L.rs={};saveLesson(L,true);if(LES===L)render(L);
+ }catch(e){btn.disabled=false;btn.textContent='請 Claude 出簡答題';fail(e)}
+}
+const getL=id=>id==='sample'?SAMPLE:(LIB.get(id)||(LES&&LES.id===id?LES:null));
+function syncRc(L,i){
+ const s=(L.rs||{})[i]||{};
+ document.querySelectorAll('.rc').forEach(rc=>{if(rc.dataset.l!==L.id||+rc.dataset.i!==i)return;
+  const ta=rc.querySelector('.rta');if(ta!==document.activeElement&&ta.value!==(s.a||''))ta.value=s.a||'';
+  rc.querySelector('.fb').innerHTML=s.fb?fbHTML(s.fb):'';
+  rc.querySelector('.mdl').hidden=!(s.show||s.fb);
+  rc.querySelector('.model').textContent=s.show?'隱藏參考答案':'看參考答案';});
+}
+async function grade(rc,btn){
+ const L=getL(rc.dataset.l),i=+rc.dataset.i;if(!L)return;
+ const r=A(L.recall)[i],ans=rc.querySelector('.rta').value.trim(),msg=rc.querySelector('.rmsg');
+ if(!ans){msg.textContent='請先寫下你的回答。';rc.querySelector('.rta').focus();return}
+ const sample=await sampleP;
+ if(!sample){msg.textContent='需要在 claude.ai 上開啟才能批改。';return}
+ btn.disabled=true;btn.textContent='批改中…';msg.textContent='';
+ try{
+  const res=await sample(`You grade a German native speaker's free-text answer in a semiconductor engineering course taught in Taiwanese Mandarin.
+Learner's Mandarin level: ${$('#lv').value}.
+Question: ${r.q}
+Key points a good answer contains: ${A(r.points).join('；')}
+Reference answer: ${r.model}
+Learner's answer: """${ans}"""
+The learner may write in Mandarin (preferred), pinyin, or partly German. Grade the technical content fairly (accept other correct formulations), and separately correct the Mandarin: wrong characters, simplified characters, mainland terms, grammar and word choice. Be encouraging but precise.
+${RULES}
+Return ONLY one JSON object: {"score": 0-100 for the technical content, "verdict": very short zh verdict such as 很好！ or 部分正確 or 需要再複習, "got": [zh key points the learner covered], "missing": [zh key points missing or wrong, with a short correction], "language": [0 to 5 items {"wrong": exact phrase from the learner, "right": corrected phrase in traditional characters, "note_de": short German explanation}], "improved": the learner's answer rewritten as correct, natural Taiwanese Mandarin close to their own wording, "feedback_de": 1 to 2 German sentences}`,{modelTier:'default'});
+  const f=parseJ(res.text);
+  L.rs=L.rs||{};L.rs[i]={...(L.rs[i]||{}),a:ans,fb:f,t:Date.now()};
+  if(L.sample)SAMPLE.touched=true;
+  saveLesson(L,true);syncRc(L,i);renderLib();
+ }catch(e){msg.textContent=errText(e)}finally{btn.disabled=false;btn.textContent='請 Claude 批改'}
+}
 $('#ask').addEventListener('submit',e=>{e.preventDefault();gen($('#topic').value)});
 document.addEventListener('submit',e=>{if(e.target.id==='fu'){e.preventDefault();ask($('#fq').value)}});
+document.addEventListener('input',e=>{
+ const ta=e.target;if(!ta.classList||!ta.classList.contains('rta'))return;
+ const rc=ta.closest('.rc'),L=getL(rc.dataset.l),i=+rc.dataset.i;if(!L)return;
+ L.rs=L.rs||{};L.rs[i]={...(L.rs[i]||{}),a:ta.value};if(L.sample)SAMPLE.touched=true;
+ saveLesson(L);
+ document.querySelectorAll('.rc').forEach(o=>{if(o!==rc&&o.dataset.l===L.id&&+o.dataset.i===i)o.querySelector('.rta').value=ta.value});
+});
+
+/* ---------- random review ---------- */
+function review(){
+ const pool=[];
+ [...LIB.values(),SAMPLE].forEach(L=>A(L.recall).forEach((r,i)=>{const f=((L.rs||{})[i]||{}).fb;const w=!f?3:(+f.score||0)<70?2:1;for(let k=0;k<w;k++)pool.push([L,i])}));
+ if(!pool.length){$('#rv').innerHTML='<p class="empty">還沒有簡答題。</p>';return}
+ const [L,i]=pool[Math.floor(Math.random()*pool.length)];
+ $('#rv').innerHTML=`<p class="tag">${esc(L.title)}</p>${recallHTML(L,i)}`;
+}
+$('#rvb').addEventListener('click',review);
 
 /* ---------- presets ---------- */
 const PRE=['MOSFET','PN 接面與二極體','BJT 雙極性接面電晶體','CMOS 反相器','共源極放大器','FinFET 鰭式電晶體','能帶圖','微影製程','DRAM 記憶體單元','差動放大器'];
@@ -494,17 +703,22 @@ $('#presets').innerHTML=PRE.map(t=>`<button type="button" class="chip" data-topi
 
 /* ---------- saved words ---------- */
 function renderWords(){
- const w=store.get('sw',[]);
- $('#wl').innerHTML=w.length?`<div class="vocab">${w.map((v,i)=>`<div class="vrow"><button type="button" class="vc" data-sw="${i}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv on" data-rm="${i}">移除</button></div>`).join('')}</div>`:'<p class="empty">還沒有生詞。在課程裡按「＋存」就會出現在這裡。</p>';
+ const w=[...WORDS.values()].sort((a,b)=>(b.t||0)-(a.t||0));
+ $('#wl').innerHTML=w.length?`<div class="vocab">${w.map(v=>`<div class="vrow"><button type="button" class="vc" data-sw="${esc(v.zh)}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv on" data-rm="${esc(v.zh)}">移除</button></div>`).join('')}</div>`:'<p class="empty">還沒有生詞。在課程裡按「＋存」就會出現在這裡。</p>';
 }
-function saveWord(v){const w=store.get('sw',[]);if(!w.some(x=>x.zh===v.zh)){w.push({zh:v.zh,pinyin:v.pinyin,zhuyin:v.zhuyin,de:v.de});store.set('sw',w)}renderWords();document.querySelectorAll('.sv[data-w]').forEach(b=>{const x=LES.vocab[+b.dataset.w];if(x&&x.zh===v.zh){b.classList.add('on');b.textContent='已存'}})}
-$('#cp').innerHTML='複製（Anki 格式）';
-$('#cp').addEventListener('click',async e=>{const t=store.get('sw',[]).map(v=>[v.zh,v.pinyin,v.zhuyin,v.de].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='已複製！'}catch(x){e.target.textContent='無法複製'}setTimeout(()=>e.target.textContent='複製（Anki 格式）',1800)});
+function saveWord(v){
+ if(!v||WORDS.has(v.zh))return;
+ const w={zh:String(v.zh),pinyin:String(v.pinyin||''),zhuyin:String(v.zhuyin||''),de:String(v.de||''),t:Date.now()};
+ WORDS.set(w.zh,w);put(BASE+'/lists/words/'+wid(w.zh),w);cacheLocal();renderWords();markSaved();
+}
+function removeWord(zh){WORDS.delete(zh);del(BASE+'/lists/words/'+wid(zh));cacheLocal();renderWords();markSaved()}
+$('#cp').addEventListener('click',async e=>{const b=e.currentTarget,t=[...WORDS.values()].map(v=>[v.zh,v.pinyin,v.zhuyin,v.de].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);b.textContent='已複製！'}catch(x){b.textContent='無法複製'}setTimeout(()=>b.textContent='複製（Anki 格式）',1800)});
 
 /* ---------- popup ---------- */
-const pop=$('#pop');let popV=null;
+const pop=$('#pop');
 function showPop(v,el){
- popV=v;pop.innerHTML=`<b>${esc(v.zh)}</b><div class="py">${esc(v.pinyin)}</div><div>${esc(v.zhuyin)}</div><div style="margin-top:6px">${esc(v.de)}</div><div class="row"><button type="button" id="pS">朗讀</button><button type="button" id="pA">加入生詞本</button><button type="button" id="pX">關閉</button></div>`;
+ if(!v)return;
+ pop.innerHTML=`<b>${esc(v.zh)}</b><div class="py">${esc(v.pinyin)}</div><div>${esc(v.zhuyin)}</div><div style="margin-top:6px">${esc(v.de)}</div><div class="row"><button type="button" id="pS">朗讀</button><button type="button" id="pA">${WORDS.has(v.zh)?'已在生詞本':'加入生詞本'}</button><button type="button" id="pX">關閉</button></div>`;
  pop.hidden=false;const r=el.getBoundingClientRect(),w=pop.offsetWidth;
  pop.style.left=Math.max(16,Math.min(scrollX+r.left,scrollX+innerWidth-w-16))+'px';pop.style.top=(scrollY+r.bottom+8)+'px';
  $('#pS').onclick=()=>say(v.zh);$('#pA').onclick=()=>{saveWord(v);$('#pA').textContent='已加入'};$('#pX').onclick=()=>{pop.hidden=true;el.focus()};
@@ -518,20 +732,27 @@ document.addEventListener('click',e=>{
  if(!pop.hidden&&!e.target.closest('#pop')&&!(b&&b.classList.contains('term')))pop.hidden=true;
  if(!b)return;
  if(b.dataset.s!==undefined)return say(SAY[+b.dataset.s],b);
- if(b.classList.contains('term'))return showPop(LES.vocab[+b.dataset.v],b);
- if(b.classList.contains('vc')&&b.dataset.v!==undefined)return say(LES.vocab[+b.dataset.v].zh);
- if(b.dataset.sw!==undefined)return say(store.get('sw',[])[+b.dataset.sw].zh);
- if(b.dataset.w!==undefined)return saveWord(LES.vocab[+b.dataset.w]);
- if(b.dataset.rm!==undefined){const w=store.get('sw',[]);const r=w.splice(+b.dataset.rm,1)[0];store.set('sw',w);renderWords();document.querySelectorAll('.sv[data-w]').forEach(x=>{const v=LES.vocab[+x.dataset.w];if(v&&r&&v.zh===r.zh){x.classList.remove('on');x.textContent='＋存'}});return}
- if(b.dataset.q!==undefined){const q=LES.quiz[+b.dataset.q],li=b.closest('li');li.querySelectorAll('.opt').forEach((o,j)=>{o.classList.remove('ok','no');if(j===q.answer)o.classList.add('ok')});if(+b.dataset.o!==q.answer)b.classList.add('no');li.querySelector('.ex').hidden=false;return}
+ if(b.classList.contains('term'))return showPop(A(LES.vocab)[+b.dataset.v],b);
+ if(b.classList.contains('vc')&&b.dataset.v!==undefined)return say(A(LES.vocab)[+b.dataset.v].zh);
+ if(b.dataset.sw!==undefined)return say(b.dataset.sw);
+ if(b.dataset.w!==undefined)return saveWord(A(LES.vocab)[+b.dataset.w]);
+ if(b.dataset.rm!==undefined)return removeWord(b.dataset.rm);
+ if(b.id==='mkrec')return mkRecall(b);
+ if(b.classList.contains('grade'))return grade(b.closest('.rc'),b);
+ if(b.classList.contains('model')){const rc=b.closest('.rc'),L=getL(rc.dataset.l),i=+rc.dataset.i;if(!L)return;L.rs=L.rs||{};const s=L.rs[i]={...(L.rs[i]||{})};s.show=!s.show;saveLesson(L,true);syncRc(L,i);return}
+ if(b.dataset.q!==undefined){const i=+b.dataset.q,o=+b.dataset.o,q=A(LES.quiz)[i];if(!q)return;markQuiz(b.closest('li'),q,o);LES.qs=LES.qs||{};LES.qs[i]=o;if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true);renderLib();return}
  if(b.dataset.topic){$('#topic').value=b.dataset.topic;return gen(b.dataset.topic)}
- if(b.dataset.h!==undefined){if(b.dataset.h==='sample'){store.set('cur',null);render(SAMPLE)}else{const L=store.get('hist',[])[+b.dataset.h];if(L){store.set('cur',L.id);render(L)}}$('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'})}
+ if(b.dataset.open!==undefined){const L=getL(b.dataset.open);if(L){setCur(L.sample?null:L.id);render(L);$('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'})}return}
+ if(b.dataset.del!==undefined){
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='刪除'}},4000);return}
+  const id=b.dataset.del;LIB.delete(id);del(lPath(id));cacheLocal();
+  if(LES&&LES.id===id){setCur(null);render(SAMPLE)}else renderLib();
+  if(DB)sync('ok');return}
 });
 $('#showde').addEventListener('change',e=>document.body.classList.toggle('hide-de',!e.target.checked));
 
 /* ---------- boot ---------- */
-const cur=store.get('cur',null),H=store.get('hist',[]);
-render(H.find(x=>x.id===cur)||SAMPLE);
+render((CURID&&LIB.get(String(CURID)))||SAMPLE);
 renderWords();
 }
 </script>
