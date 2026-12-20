@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>半導體中文學習室</title>
-<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio, a quiz and free-text questions that Claude grades. Lessons, answers and saved words are kept in a personal library. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
+<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson in a background queue with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio, a quiz and free-text questions that Claude grades. Lessons, answers and saved words are kept in a personal library. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
@@ -130,6 +130,15 @@ ol.quiz li{font-family:var(--zh)}
 .lo{text-align:left;background:none;border:0;padding:12px 14px;display:grid;gap:2px}.lo b{font-family:var(--zh);font-size:17px}.lo span{font-size:13px;color:var(--mut);font-family:var(--zh)}
 .ld{background:none;border:0;border-left:1px solid var(--line);padding:0 12px;color:var(--mut);font-family:var(--zh);font-size:13px;min-width:72px}.ld.arm{color:#ff9a86}
 #sync{color:var(--mut);font-size:14px;margin:4px 0 0}
+#queue{display:grid;gap:8px;margin-top:10px}
+.qh{color:var(--mut);font-size:14px;margin:0}
+.job{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border-radius:10px;padding:10px 14px;font-family:var(--zh)}
+.job>div:first-child{display:grid;gap:4px}.job span{color:var(--mut);font-size:14px}.job.bad span{color:#ff9a86}
+.jb{display:flex;gap:8px;flex-wrap:wrap}.jb .stop{min-height:40px;font-family:var(--zh)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:#fff;color:#0b1433;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px #0009;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(560px,calc(100vw - 32px));font-family:var(--zh)}
+#toast[hidden]{display:none}#toast span{flex:1 1 200px}#toast .stop{color:#0b1433;border-color:#99a;min-height:40px}
+figure.pend .ph{color:#46526a;min-height:140px;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;font-family:var(--zh)}
+figure.pend .stop{color:#0b1433;border-color:#99a;min-height:44px}
 footer{color:var(--mut);font-size:14px}
 </style>
 </head>
@@ -138,7 +147,7 @@ footer{color:var(--mut);font-size:14px}
  <div class="wrap">
   <p class="brand">半導體 × 華語 · Halbleitertechnik auf taiwanischem Mandarin</p>
   <h1>半導體中文學習室</h1>
-  <p class="de">Thema eingeben – Claude erklärt es auf Mandarin (traditionelle Schriftzeichen) mit Schaltplänen, Vokabeln und Quiz.</p>
+  <p class="de">Thema eingeben – es wird im Hintergrund erzeugt, du kannst währenddessen weiterlernen. Claude erklärt es auf Mandarin (traditionelle Schriftzeichen) mit Schaltplänen, Vokabeln und Quiz.</p>
   <form id="ask" autocomplete="off">
    <input id="topic" aria-label="主題" placeholder="想學什麼？例如：MOSFET、PN 接面、FinFET…">
    <select id="lv" aria-label="華語程度">
@@ -156,6 +165,7 @@ footer{color:var(--mut);font-size:14px}
   </form>
   <div class="chips" id="presets"></div>
   <div id="status" role="status"></div>
+  <div id="queue"></div>
   <p id="sync"></p>
  </div>
 </header>
@@ -276,6 +286,7 @@ footer{color:var(--mut);font-size:14px}
 
 <footer class="band"><div class="wrap">課程由 Claude 生成，可能有錯誤；重要的技術細節請再查證。· Lektionen werden von Claude erzeugt und können Fehler enthalten.</div></footer>
 
+<div id="toast" hidden role="status"></div>
 <div id="pop" hidden role="dialog" aria-label="生詞"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
@@ -419,7 +430,7 @@ SAMPLE.id='sample';
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const A=x=>Array.isArray(x)?x:[];
 const dbP=claudeUse('db'),userP=claudeUse('user');
-let DB=null,BASE='',LES=null,CURID=store.get('cur',null);
+let LIBREADY=false,DB=null,BASE='',LES=null,CURID=store.get('cur',null);
 let LIB=new Map(),WORDS=new Map();
 store.get('hist',[]).forEach(L=>{if(L&&L.id!=null){L.id=String(L.id);LIB.set(L.id,L)}});
 store.get('sw',[]).forEach(w=>{if(w&&w.zh)WORDS.set(w.zh,w)});
@@ -460,7 +471,7 @@ function sync(s,e){
 (async()=>{
  const [db,u]=await Promise.all([dbP,userP]);
  let uid=null;try{uid=u&&await u.id()}catch(e){}
- if(!db||!uid){sync('只儲存在這個瀏覽器（在 claude.ai 登入後才會雲端同步）');return}
+ if(!db||!uid){sync('只儲存在這個瀏覽器（在 claude.ai 登入後才會雲端同步）');LIBREADY=true;pump();return}
  DB=db;BASE='data/users/'+uid;sync('正在讀取你的課程…');
  const to=setTimeout(()=>sync('雲端讀取逾時，暫時使用這個瀏覽器的資料'),10000);
  db.doc(BASE+'/state').get().then(s=>{const c=s.exists&&s.data().cur;if(c){CURID=String(c);store.set('cur',CURID);if(LES&&LES.sample&&LIB.has(CURID))render(LIB.get(CURID))}}).catch(()=>{});
@@ -474,11 +485,23 @@ function sync(s,e){
   if(fc||lFirst){for(const [id,L] of LIB)if(!remote.has(id)){remote.set(id,L);if(!fc)put(lPath(id),clone(L))}}
   if(lFirst&&!fc){lFirst=false;if(st&&!SAMPLE.touched){SAMPLE.qs=clone(st.qs)||{};SAMPLE.rs=clone(st.rs)||{};SAMPLE.answers=A(clone(st.answers));if(LES&&LES.sample)render(SAMPLE)}}
   const next=new Map();
-  for(const [id,v] of remote)next.set(id,LES&&LES.id===id?LES:(LIB.get(id)===v?v:clone(v)));
+  for(const [id,v] of remote){const k=LIB.get(id);next.set(id,LES&&LES.id===id?LES:(k&&(k===v||ACTIVE.has(id)))?k:clone(v))}
   for(const [id,L] of LIB)if(!next.has(id)&&pending(lPath(id)))next.set(id,L);
   LIB=next;renderLib();cacheLocal();sync('ok');
+  if(!fc&&!LIBREADY){LIBREADY=true;setTimeout(pump,0)}
   if(!booted&&!fc){booted=true;if(LES&&LES.sample&&CURID&&LIB.has(CURID))render(LIB.get(CURID))}
  },e=>{clearTimeout(to);sync('err',e)});
+ let jFirst=true;
+ db.collection(BASE+'/lists/jobs').onSnapshot(snap=>{
+  const fc=!!(snap.metadata&&snap.metadata.fromCache);
+  if(fc&&!snap.docs.length)return;
+  const r=new Map();snap.docs.forEach(d=>{const v=d.data();if(v&&v.id)r.set(v.id,v)});
+  if(fc||jFirst){for(const [k,j] of JOBS)if(!r.has(k)){r.set(k,j);if(!fc)put(jPath(k),clone(j))}}
+  if(!fc)jFirst=false;
+  const nx=new Map();for(const [k,v] of r){const o=JOBS.get(k);nx.set(k,CTRL.has(k)&&o?o:(o===v?v:clone(v)))}
+  for(const [k,j] of JOBS)if(!nx.has(k)&&(pending(jPath(k))||CTRL.has(k)))nx.set(k,j);
+  JOBS=nx;cacheJobs();renderQueue();pump();
+ },e=>sync('err',e));
  let wFirst=true;
  db.collection(BASE+'/lists/words').onSnapshot(snap=>{
   const fc=!!(snap.metadata&&snap.metadata.fromCache);
@@ -531,9 +554,18 @@ function recallHTML(L,i){
  <div class="mdl"${s.show||s.fb?'':' hidden'}><p class="de">參考答案 · Musterlösung</p><p>${fmt(r.model,L.vocab)} ${sayBtn(r.model)}</p>${A(r.points).length?`<ul>${A(r.points).map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>`:''}</div></div>`;
 }
 function markQuiz(li,q,o){li.querySelectorAll('.opt').forEach((b,j)=>{b.classList.remove('ok','no');if(j===q.answer)b.classList.add('ok')});if(o!==q.answer){const b=li.querySelectorAll('.opt')[o];if(b)b.classList.add('no')}li.querySelector('.ex').hidden=false}
+const figHTML=(s,i,L)=>s.svg?`<figure class="paper" data-f="${i}"><figcaption>${esc(s.caption)}</figcaption></figure>`:s.fig?`<figure class="paper pend" data-p="${i}"><div class="ph">${s.fig.state==='error'?`<p>這張圖沒有畫成功：${esc(s.fig.err||'')}</p><button type="button" class="stop" data-redraw="${i}">重畫這張圖</button>`:s.fig.drawing?'<p>Claude 正在畫這張圖…</p><span class="bar"><i></i></span>':ACTIVE.has(L.id)?'<p>這張圖排隊等待繪製。</p>':`<p>這張圖還沒畫。</p><button type="button" class="stop" data-redraw="${i}">畫這張圖</button>`}</div><figcaption>${esc(s.caption||'')}</figcaption></figure>`:'';
+function mountFigs(L){document.querySelectorAll('#lesson figure[data-f]').forEach(f=>{if(f.querySelector('svg'))return;const n=svgNode((L.sections[+f.dataset.f]||{}).svg);if(n)f.prepend(n);else f.remove()})}
+function updateFig(L,i){
+ if(!LES||LES.id!==L.id)return;if(LES!==L)LES.sections=L.sections;
+ const sec=document.querySelectorAll('#lesson .cols > div > .sec')[i];if(!sec)return;
+ const old=sec.querySelector('figure'),tmp=document.createElement('div');tmp.innerHTML=figHTML(L.sections[i],i,L);const nf=tmp.firstElementChild;
+ if(old){if(nf)old.replaceWith(nf);else old.remove()}else if(nf)sec.append(nf);
+ mountFigs(L);
+}
 function render(L){
  LES=L;const V=A(L.vocab);
- const secs=A(L.sections).map((s,i)=>`<section class="sec"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}</h3><div class="body">${String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('')}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}${s.svg?`<figure class="paper" data-f="${i}"><figcaption>${esc(s.caption)}</figcaption></figure>`:''}</section>`).join('');
+ const secs=A(L.sections).map((s,i)=>`<section class="sec"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}</h3><div class="body">${String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('')}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}${figHTML(s,i,L)}</section>`).join('');
  const voc=V.map((v,i)=>`<div class="vrow"><button type="button" class="vc" data-v="${i}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv" data-w="${i}">＋存</button></div>`).join('');
  const quiz=A(L.quiz).map((q,i)=>`<li>${fmt(q.q)}<div class="opts">${A(q.options).map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}">${fmt(o)}</button>`).join('')}</div><p class="ex" hidden>${fmt(q.explain)}</p></li>`).join('');
  const rec=A(L.recall).length?A(L.recall).map((r,i)=>recallHTML(L,i)).join(''):'<p class="empty">這一課還沒有簡答題。</p><button type="button" class="go" id="mkrec">請 Claude 出簡答題</button>';
@@ -546,7 +578,7 @@ function render(L){
  <form id="fu" autocomplete="off"><input id="fq" aria-label="問題" placeholder="例如：請畫出共源極放大器的電路圖"><button class="go">提問</button></form><div id="fa"></div></section></div>
  <aside class="side"><div><h3>生詞</h3><p class="de">Antippen zum Anhören · im Text unterstrichene Wörter sind anklickbar</p><div class="vocab">${voc}</div></div>
  ${nxt?`<div><h3>接下來可以學</h3><div class="chips">${nxt}</div></div>`:''}</aside></div>`;
- document.querySelectorAll('figure[data-f]').forEach(f=>{const n=svgNode(L.sections[+f.dataset.f].svg);if(n)f.prepend(n);else f.remove()});
+ mountFigs(L);
  Object.entries(L.qs||{}).forEach(([i,o])=>{const q=A(L.quiz)[+i],li=document.querySelectorAll('ol.quiz > li')[+i];if(q&&li)markQuiz(li,q,+o)});
  A(L.answers).forEach(a=>addAns(a,false));
  markSaved();renderLib();
@@ -575,47 +607,136 @@ function addAns(a,save=true){
 const st=$('#status');
 let ctrl=null;
 function busy(msg){st.className='';st.innerHTML=`<span>${esc(msg)}</span><span class="bar"><i></i></span><button type="button" class="stop" id="stopB">取消</button>`;$('#stopB').onclick=()=>ctrl&&ctrl.abort()}
-function errText(e){const c=e&&e.code;return c==='not_granted'?'你沒有允許這個頁面使用 Claude。(Zugriff auf Claude nicht erlaubt.)':c==='rate_limited'?'目前使用次數太多，請稍後再試。(Limit erreicht – bitte später erneut.)':(e&&e.name==='AbortError')||c==='aborted'?'已取消。':'出了點問題：'+(e&&e.message||e)}
+function errText(e){const c=e&&e.code;return c==='not_granted'?'你沒有允許這個頁面使用 Claude。(Zugriff auf Claude nicht erlaubt.)':c==='rate_limited'?'目前使用次數太多，請稍後再試。(Limit erreicht – bitte später erneut.)':(e&&e.name==='AbortError')||c==='cancelled'?'已取消。':'出了點問題：'+(e&&e.message||e)}
 function fail(e){st.className='err';st.textContent=errText(e)}
-function parseJ(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('回答格式不正確，請再試一次。');return JSON.parse(t.slice(a,b+1))}
+function parseJ(t){t=String(t||'').replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('回答格式不正確，請再試一次。');return JSON.parse(t.slice(a,b+1))}
 const RULES=`Write in Taiwanese Mandarin using TRADITIONAL characters only (繁體中文) and Taiwan's standard engineering terminology (e.g. 電晶體, 半導體, 閘極, 源極, 汲極, 基板, 臨界電壓, 晶圓, 製程, 微影, 蝕刻, 介電質, 積體電路, 二極體, 雙極性接面電晶體, 記憶體, 電洞, 空乏區, 能帶), never Simplified characters or mainland terms (not 晶体管, 漏极, 阈值, 芯片, 光刻 etc.). Keep abbreviations like MOSFET, CMOS, FinFET where Taiwanese engineers use them. Write subscripts with an underscore: V_GS, I_D, V_th. No markdown.`;
 const SVGR=`SVG rules: one <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 W H'> with W between 400 and 720, no width/height attributes, drawn for a white background (no background rect), using only rect, circle, ellipse, line, polyline, polygon, path, text, tspan, g, defs, marker. No <style>, no script, no foreignObject, no images, no class attributes. Use fill/stroke attributes with only these colors: ink #1b2430, n-type/electrons blue #1f6feb, p-type/holes red #d1495b, metal/gate amber #c98a12, oxide/insulator #9aa5b8 or light #e6eaf2, highlight teal #0e9f9a. Circuit schematics use standard symbols (MOSFET with gate, drain, source and arrow, zigzag resistors, capacitors, V_DD bar and ground symbol, current arrows, dots on junctions) and orthogonal wires. Labels in traditional Chinese (short English in parentheses allowed), font-size 13-16, font-family 'Noto Sans TC, sans-serif'; labels must never overlap lines, shapes or other labels; leave generous spacing. Prefix every id with a unique figure prefix (e.g. s2-arrow). Keep each SVG under 4500 characters and use single quotes for SVG attributes so the JSON stays valid.`;
 const RECALL=`"recall": [3 items {"q": zh open question that makes the learner explain a mechanism, cause or comparison in their own words (not yes/no, not answerable with one word), "points": [2 to 4 short zh key points a good answer must contain], "model": zh model answer in 2 to 4 sentences at the learner's level}]`;
 const lessonCtx=L=>JSON.stringify({title:L.title,sections:A(L.sections).map(s=>({heading:s.heading,body:s.body}))}).slice(0,6000);
-async function gen(topic){
- topic=topic.trim();if(!topic){$('#topic').focus();return}
- busy('連線到 Claude…');
- const sample=await sampleP;
- if(!sample){st.className='err';st.textContent='這個頁面需要在 claude.ai 上開啟，才能請 Claude 生成課程。(Nur auf claude.ai verfügbar.)';return}
- const lv=$('#lv').value,dp=$('#dp').value;
- ctrl=new AbortController();$('#goBtn').disabled=true;
- busy(`Claude 正在準備「${topic}」的課程…`);
- const prompt=`You are a semiconductor engineering tutor for a German native speaker who is learning Mandarin as spoken in Taiwan.
-Topic: ${topic}
-Learner's Mandarin level: ${lv}. Technical depth: ${dp}.
+/* ---------- background generation queue ---------- */
+const FIGR=SVGR.replace(' and use single quotes for SVG attributes so the JSON stays valid','').replace('under 4500 characters','under 7000 characters');
+const lessonPrompt=j=>`You are a semiconductor engineering tutor for a German native speaker who is learning Mandarin as spoken in Taiwan.
+Topic: ${j.topic}
+Learner's Mandarin level: ${j.lv}. Technical depth: ${j.dp}.
 ${RULES} Match sentence complexity to the learner's Mandarin level while keeping the engineering content correct and precise. Explain the mechanism step by step, the way a good Taiwanese university lecturer would.
 
-Return ONLY one JSON object with exactly these keys:
+Return ONLY one JSON object (no code fence) with exactly these keys:
 {"title": short zh title, "title_de": German title, "summary": one zh sentence, "summary_de": German translation,
-"sections": [3 to 5 items {"heading": zh, "body": zh text with paragraphs separated by \\n, "de": German translation of the body, "svg": "" or one SVG figure, "caption": zh caption of the figure or ""}],
+"sections": [3 to 5 items {"heading": zh, "body": zh text with paragraphs separated by \\n, "de": German translation of the body, "figure": "" or a precise drawing brief in English (see below), "caption": zh caption of the figure or ""}],
 "vocab": [8 to 12 items {"zh": term in traditional characters exactly as it appears in the text, "pinyin": with tone marks, "zhuyin": 注音符號 with tone marks, "de": German meaning}],
 "quiz": [4 items {"q": zh question, "options": [4 zh strings], "answer": index 0-3, "explain": short zh explanation}],
 ${RECALL},
 "next": [4 related zh topic names]}
 
-Figures: at least 2 sections must contain an svg. If the topic involves circuits or devices, at least one figure is a circuit schematic with labeled nodes and values; device topics also get a labeled cross-section; process topics get step-by-step process drawings; physics topics get band diagrams or graphs with labeled axes.
-${SVGR}`;
- try{
-  const r=await sample(prompt,{modelTier:'complex',signal:ctrl.signal,onText:({text})=>{const m=st.querySelector('span');if(m)m.textContent=`Claude 正在撰寫「${topic}」… 已收到 ${text.length} 字元`}});
-  const L=parseJ(r.text);
-  if(!A(L.sections).length)throw new Error('課程內容是空的，請再試一次。');
-  L.created=Date.now();L.id=String(L.created);L.topic=topic;L.level=$('#lv').selectedOptions[0].textContent+' · '+$('#dp').selectedOptions[0].textContent;
-  L.qs={};L.rs={};L.answers=[];
-  LIB.set(L.id,L);saveLesson(L,true);setCur(L.id);
-  render(L);st.className='';st.textContent='完成！課程已儲存。';
-  $('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'});
- }catch(e){fail(e)}finally{$('#goBtn').disabled=false;ctrl=null}
+Figures are drawn later by a separate illustrator who only sees your brief and the section text, so make each brief complete: the kind of figure (circuit schematic, device cross-section, process steps, energy band diagram, graph with axes), every component, node, region, arrow and value to show, the exact traditional-Chinese labels, and the rough left-to-right / top-to-bottom layout. At least 2 sections need a figure. If the topic involves circuits or devices, at least one figure is a circuit schematic; device topics also get a labeled cross-section; process topics get step-by-step drawings; physics topics get band diagrams or labeled graphs. Do not write any SVG yourself.`;
+const figPrompt=(L,s)=>`Draw one technical figure for a semiconductor lesson written in Taiwanese Mandarin (traditional characters).
+Lesson: ${L.title}
+Section: ${s.heading}
+Section text: ${String(s.body||'').slice(0,1500)}
+What to draw: ${s.fig.brief}
+Caption: ${s.caption||''}
+Labels use traditional characters and Taiwan terminology (閘極, 源極, 汲極, 基板, 臨界電壓, 電洞, 空乏區 ...), never simplified characters.
+${FIGR}
+Return ONLY the SVG markup, starting with <svg and ending with </svg>: no explanation, no code fence.`;
+const TAB=(()=>{try{let t=sessionStorage.getItem('tab');if(!t){t=Math.random().toString(36).slice(2);sessionStorage.setItem('tab',t)}return t}catch(e){return Math.random().toString(36).slice(2)}})();
+let JOBS=new Map();store.get('jobs',[]).forEach(j=>j&&j.id&&JOBS.set(j.id,j));
+const ACTIVE=new Set(),CTRL=new Map();
+const jPath=id=>BASE+'/lists/jobs/J'+id;
+const cacheJobs=()=>store.set('jobs',[...JOBS.values()]);
+function saveJob(j){cacheJobs();put(jPath(j.id),clone(j));renderQueue()}
+function dropJob(j){JOBS.delete(j.id);cacheJobs();del(jPath(j.id));renderQueue()}
+function enqueue(topic){
+ topic=String(topic||'').trim();if(!topic){$('#topic').focus();return}
+ if([...JOBS.values()].some(j=>j.topic===topic&&j.state!=='error')){toast(`「${topic}」已經在佇列裡了。`);return}
+ const j={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),topic,lv:$('#lv').value,dp:$('#dp').value,level:$('#lv').selectedOptions[0].textContent+' · '+$('#dp').selectedOptions[0].textContent,state:'queued',created:Date.now(),tries:0};
+ JOBS.set(j.id,j);saveJob(j);$('#topic').value='';
+ toast(`已加入佇列：「${topic}」。你可以繼續讀別的課，完成後會通知你。`);
+ pump();
 }
+const leasedElsewhere=j=>j.lease&&j.lease.tab!==TAB&&Date.now()-j.lease.ts<90000;
+let working=false;
+async function pump(){
+ if(working||!LIBREADY)return;
+ const next=[...JOBS.values()].filter(j=>['queued','writing','drawing'].includes(j.state)&&!leasedElsewhere(j)).sort((a,b)=>a.created-b.created)[0];
+ if(!next)return;
+ working=true;
+ try{const sample=await sampleP;if(!sample){next.state='error';next.err='需要在 claude.ai 上開啟這個頁面。';saveJob(next)}else await runJob(next,sample)}
+ finally{working=false;setTimeout(pump,0)}
+}
+setInterval(()=>{for(const j of JOBS.values())if(j.lease&&j.lease.tab===TAB&&ACTIVE.has(j.lessonId||j.id)){j.lease.ts=Date.now();put(jPath(j.id),clone(j))}pump()},25000);
+async function pool(items,n,fn){const q=[...items];await Promise.all(Array.from({length:Math.min(n,q.length)},async()=>{while(q.length)await fn(q.shift())}))}
+async function runJob(j,sample){
+ j.lease={tab:TAB,ts:Date.now()};j.tries=(j.tries||0)+1;
+ if(j.tries>3){j.state='error';j.err='已經中斷好幾次了，請按「重試」。';saveJob(j);return}
+ const ctl=new AbortController();CTRL.set(j.id,ctl);ACTIVE.add(j.id);
+ try{
+  let L=j.lessonId&&LIB.get(j.lessonId);
+  if(!L){
+   j.state='writing';j.progress=0;saveJob(j);
+   const r=await sample(lessonPrompt(j),{modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{j.progress=text.length;renderQueue()}});
+   if(r.truncated)throw new Error('回答太長被截斷了。請按重試，或把主題縮小一點。');
+   L=parseJ(r.text);
+   if(!A(L.sections).length)throw new Error('課程內容是空的，請再試一次。');
+   L.created=Date.now();L.id=String(L.created);L.topic=j.topic;L.level=j.level;L.qs={};L.rs={};L.answers=[];
+   L.sections=A(L.sections).map(s=>{const f=String(s.figure||'').trim();const o={heading:s.heading,body:s.body,de:s.de,caption:s.caption||'',svg:''};if(f)o.fig={brief:f,state:'pending'};return o});
+   L.figBrief=true;
+   LIB.set(L.id,L);ACTIVE.add(L.id);saveLesson(L,true);
+   j.lessonId=L.id;j.state='drawing';saveJob(j);
+   ready(L);
+  }
+  ACTIVE.add(L.id);
+  const todo=L.sections.map((s,i)=>i).filter(i=>L.sections[i].fig&&L.sections[i].fig.state==='pending');
+  j.state='drawing';j.figTotal=L.sections.filter(s=>s.fig).length;saveJob(j);
+  await pool(todo,2,i=>drawFig(L,i,sample,ctl.signal,j));
+  dropJob(j);
+  const bad=L.sections.filter(s=>s.fig&&s.fig.state==='error').length;
+  toast(bad?`「${L.title}」完成了，但有 ${bad} 張圖沒畫成功，可以在課程裡按「重畫」。`:`「${L.title}」的圖都畫好了。`,L.id);
+ }catch(e){
+  if(e&&e.code==='cancelled'){dropJob(j)}
+  else{j.state='error';j.err=errText(e);j.lease=null;saveJob(j)}
+ }finally{CTRL.delete(j.id);ACTIVE.delete(j.id);if(j.lessonId)ACTIVE.delete(j.lessonId)}
+}
+async function drawFig(L,i,sample,signal,j){
+ const s=L.sections[i];s.fig.state='pending';s.fig.drawing=true;updateFig(L,i);
+ try{
+  const r=await sample(figPrompt(L,s),{modelTier:'complex',signal,cache:false});
+  const m=r.text.match(/<svg[\s\S]*<\/svg>/i);
+  if(!m||!svgNode(m[0]))throw new Error(r.truncated?'圖太複雜被截斷了。':'沒有收到有效的 SVG。');
+  s.svg=m[0];s.fig.state='done';delete s.fig.err;
+ }catch(e){
+  if(e&&e.code==='cancelled'){s.fig.drawing=false;updateFig(L,i);throw e}
+  s.fig.state='error';s.fig.err=errText(e);
+ }
+ s.fig.drawing=false;saveLesson(L,true);updateFig(L,i);
+ if(j){j.figDone=L.sections.filter(x=>x.fig&&x.fig.state!=='pending').length;saveJob(j)}
+}
+async function redraw(L,i,btn){
+ const sample=await sampleP;if(!sample)return;
+ btn.disabled=true;L.sections[i].fig.state='pending';ACTIVE.add(L.id);
+ try{await drawFig(L,i,sample,undefined,null)}catch(e){}finally{ACTIVE.delete(L.id)}
+}
+function ready(L){
+ if(!LES||LES.sample){setCur(L.id);render(L);toast(`「${L.title}」的內容好了，圖還在畫。`)}
+ else toast(`「${L.title}」的內容已經準備好了（圖還在畫）。`,L.id);
+}
+let qRaf=0;
+function renderQueue(){
+ if(qRaf)return;qRaf=requestAnimationFrame(()=>{qRaf=0;
+  const js=[...JOBS.values()].sort((a,b)=>a.created-b.created);
+  const txt=j=>j.state==='queued'?(leasedElsewhere(j)?'在另一個分頁處理中':'排隊中'):j.state==='writing'?`Claude 正在撰寫內容… ${j.progress?j.progress+' 字元':'（思考中）'}`:j.state==='drawing'?`正在畫圖 ${j.figDone||0}/${j.figTotal||'?'}`:'失敗：'+(j.err||'');
+  $('#queue').innerHTML=js.length?`<p class="qh">背景生成 · ${js.length} 個工作</p>`+js.map(j=>`<div class="job${j.state==='error'?' bad':''}"><div><b>${esc(j.topic)}</b><span>${esc(txt(j))}</span>${['writing','drawing'].includes(j.state)?'<span class="bar"><i></i></span>':''}</div><div class="jb">${j.lessonId&&LIB.has(j.lessonId)?`<button type="button" class="stop" data-open="${esc(j.lessonId)}">打開</button>`:''}${j.state==='error'?`<button type="button" class="stop" data-jretry="${esc(j.id)}">重試</button><button type="button" class="stop" data-jrm="${esc(j.id)}">移除</button>`:`<button type="button" class="stop" data-jcancel="${esc(j.id)}">取消</button>`}</div></div>`).join(''):'';
+  const busyN=js.filter(j=>j.state!=='error').length;
+  document.title=(busyN?`(${busyN}) `:'')+'半導體中文學習室';
+ });
+}
+let toastT=0;
+function toast(msg,openId){
+ const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${openId?`<button type="button" class="go" data-open="${esc(openId)}">打開</button>`:''}<button type="button" class="stop" id="tx">關閉</button>`;
+ t.hidden=false;$('#tx').onclick=()=>{t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},openId?20000:7000);
+}
+renderQueue();
+
 async function ask(q){
  q=q.trim();if(!q||!LES)return;
  const sample=await sampleP;
@@ -625,12 +746,16 @@ async function ask(q){
 Learner's Mandarin level: ${$('#lv').value}. Technical depth: ${$('#dp').value}.
 Learner's question: ${q}
 ${RULES}
-Answer clearly in 1 to 4 short paragraphs. If a drawing helps (or the learner asks for a circuit, schematic, cross-section, graph or diagram), include one SVG figure.
-Return ONLY one JSON object: {"zh": answer with paragraphs separated by \\n, "de": German translation, "svg": "" or one SVG}
-${SVGR}`;
+Answer clearly in 1 to 4 short paragraphs. If a drawing helps (or the learner asks for a circuit, schematic, cross-section, graph or diagram), put a complete drawing brief in English into "figure": the kind of figure, every component, node, label (exact traditional-Chinese text) and value, and the layout. An illustrator draws it from your brief; do not write SVG yourself.
+Return ONLY one JSON object: {"zh": answer with paragraphs separated by \\n, "de": German translation, "figure": "" or the drawing brief}`;
  try{
-  const r=await sample(prompt,{modelTier:'complex',signal:ctrl.signal,onText:({text})=>{const m=st.querySelector('span');if(m)m.textContent=`Claude 正在回答… 已收到 ${text.length} 字元`}});
-  const a=parseJ(r.text);a.q=q;addAns(a);st.textContent='';$('#fq').value='';
+  const r=await sample(prompt,{modelTier:'complex',signal:ctrl.signal,cache:false,onText:({text})=>{const m=st.querySelector('span');if(m)m.textContent=`Claude 正在回答… 已收到 ${text.length} 字元`}});
+  const a=parseJ(r.text);a.q=q;
+  if(a.figure){
+   const m0=st.querySelector('span');if(m0)m0.textContent='Claude 正在畫圖…';
+   try{const fr=await sample(figPrompt(LES,{heading:q,body:a.zh,caption:'',fig:{brief:a.figure}}),{modelTier:'complex',signal:ctrl.signal,cache:false});const m=fr.text.match(/<svg[\s\S]*<\/svg>/i);if(m&&svgNode(m[0]))a.svg=m[0]}catch(e){if(e&&e.code==='cancelled')throw e}
+  }
+  addAns(a);st.textContent='';$('#fq').value='';
  }catch(e){fail(e)}finally{ctrl=null}
 }
 async function mkRecall(btn){
@@ -677,7 +802,7 @@ Return ONLY one JSON object: {"score": 0-100 for the technical content, "verdict
   saveLesson(L,true);syncRc(L,i);renderLib();
  }catch(e){msg.textContent=errText(e)}finally{btn.disabled=false;btn.textContent='請 Claude 批改'}
 }
-$('#ask').addEventListener('submit',e=>{e.preventDefault();gen($('#topic').value)});
+$('#ask').addEventListener('submit',e=>{e.preventDefault();enqueue($('#topic').value)});
 document.addEventListener('submit',e=>{if(e.target.id==='fu'){e.preventDefault();ask($('#fq').value)}});
 document.addEventListener('input',e=>{
  const ta=e.target;if(!ta.classList||!ta.classList.contains('rta'))return;
@@ -741,8 +866,12 @@ document.addEventListener('click',e=>{
  if(b.classList.contains('grade'))return grade(b.closest('.rc'),b);
  if(b.classList.contains('model')){const rc=b.closest('.rc'),L=getL(rc.dataset.l),i=+rc.dataset.i;if(!L)return;L.rs=L.rs||{};const s=L.rs[i]={...(L.rs[i]||{})};s.show=!s.show;saveLesson(L,true);syncRc(L,i);return}
  if(b.dataset.q!==undefined){const i=+b.dataset.q,o=+b.dataset.o,q=A(LES.quiz)[i];if(!q)return;markQuiz(b.closest('li'),q,o);LES.qs=LES.qs||{};LES.qs[i]=o;if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true);renderLib();return}
- if(b.dataset.topic){$('#topic').value=b.dataset.topic;return gen(b.dataset.topic)}
- if(b.dataset.open!==undefined){const L=getL(b.dataset.open);if(L){setCur(L.sample?null:L.id);render(L);$('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'})}return}
+ if(b.dataset.topic)return enqueue(b.dataset.topic);
+ if(b.dataset.redraw!==undefined)return redraw(LES,+b.dataset.redraw,b);
+ if(b.dataset.jcancel!==undefined){const j=JOBS.get(b.dataset.jcancel);if(!j)return;if(CTRL.has(j.id))CTRL.get(j.id).abort();else dropJob(j);return}
+ if(b.dataset.jretry!==undefined){const j=JOBS.get(b.dataset.jretry);if(!j)return;j.state='queued';j.tries=0;j.err=null;j.lease=null;saveJob(j);pump();return}
+ if(b.dataset.jrm!==undefined){const j=JOBS.get(b.dataset.jrm);if(j)dropJob(j);return}
+ if(b.dataset.open!==undefined){const L=getL(b.dataset.open);if(b.closest('#toast'))$('#toast').hidden=true;if(L){setCur(L.sample?null:L.id);render(L);$('#lesson').scrollIntoView({behavior:rm?'auto':'smooth'})}return}
  if(b.dataset.del!==undefined){
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定刪除？';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='刪除'}},4000);return}
   const id=b.dataset.del;LIB.delete(id);del(lPath(id));cacheLocal();
