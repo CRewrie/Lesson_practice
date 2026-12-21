@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>半導體中文學習室</title>
-<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson in a background queue with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio, a quiz and free-text questions that Claude grades. Lessons, answers and saved words are kept in a personal library. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
+<meta name="claude:search" content="An interactive study page for learning semiconductor engineering in Taiwanese Mandarin with traditional characters. Type a topic such as MOSFET, PN junction or FinFET and Claude writes a lesson in a background queue with schematics, cross-section drawings, vocabulary with pinyin and zhuyin, German translations, read-aloud audio, a quiz and free-text questions that Claude grades. Lessons, answers and saved words are kept in a personal library. Each lesson also gets an intensive-reading view: sentence-by-sentence breakdown with highlighted sentence frames, word families grouped by shared characters, a connector-phrase table, common traps and cloze, recall and back-translation drills. Includes a live NMOS lab with sliders for gate and drain voltage, an animated channel and an I-V curve. Like an electronics textbook and a vocabulary trainer in one, on a dark navy ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
@@ -74,7 +74,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--yel);margin:0}
 .spk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:36px;padding:2px 10px;font-size:14px;font-family:var(--zh);font-weight:500}
 .spk svg{width:16px;height:16px;fill:currentColor}
 .spk.on{border-color:var(--yel);color:var(--yel)}
-body.notts .spk{display:none}
+body.notts .spk:not(.tog){display:none}
 figure.paper{background:#fff;color:#1b2430;border-radius:12px;padding:16px;margin:16px 0 4px;overflow-x:auto}
 figure.paper svg{width:100%;min-width:320px;height:auto;display:block;max-height:560px}
 figure.paper figcaption{color:#46526a;font-size:14px;margin-top:8px;font-family:var(--zh)}
@@ -139,6 +139,33 @@ ol.quiz li{font-family:var(--zh)}
 #toast[hidden]{display:none}#toast span{flex:1 1 200px}#toast .stop{color:#0b1433;border-color:#99a;min-height:40px}
 figure.pend .ph{color:#46526a;min-height:140px;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;font-family:var(--zh)}
 figure.pend .stop{color:#0b1433;border-color:#99a;min-height:44px}
+mark.fr{background:rgba(247,228,99,.2);color:var(--yel);border-radius:3px;padding:0 2px}
+.sb{display:grid;gap:10px;margin-top:10px}
+.sen{background:var(--panel);border-radius:10px;padding:12px 14px}
+.zs{font-family:var(--zh);font-size:18px;line-height:1.85;margin:0}
+.frm{font-family:var(--zh);color:var(--teal);font-size:15px;margin:6px 0 0}
+.note{font-size:14px;border-left:3px solid var(--yel);padding-left:8px;margin:8px 0 0}
+.spk.on2{border-color:var(--teal);color:var(--teal)}
+.study h4{font:700 19px var(--zh);margin:22px 0 4px}
+.fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:10px 0}
+.fam{background:var(--panel);border-radius:12px;padding:12px 14px}
+.fh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.fh b{font:700 36px/1.1 var(--zh);color:var(--yel)}.fh span{color:var(--mut);font-size:14px}
+.ft{display:grid;text-align:left;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:7px 0}
+.ft b{font:500 17px var(--zh)}.ft span{font-size:14px;color:var(--mut)}.ft .py{color:var(--teal)}.ft .parts{color:var(--ink)}
+.terms2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 18px}
+table.ph{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.ph th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+table.ph td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;font-family:var(--zh)}
+td.pat{color:var(--yel);font-weight:500}
+.traps{padding-left:1.2em}.traps li{margin:6px 0;font-family:var(--zh)}
+.czr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line);font-family:var(--zh);font-size:17px}
+.czi{width:8em;min-height:40px;font-size:16px;border:0;border-radius:8px;padding:0 10px;background:#fff;color:#0b1433;font-family:var(--zh)}
+.czi.ok{outline:3px solid var(--teal)}.czi.no{outline:3px solid #ff9a86}
+.czr .stop{min-height:40px;font-family:var(--zh)}
+.lde{color:var(--mut);font-family:"Red Hat Text",sans-serif}
+.cza{font-size:15px}.cza.ok{color:var(--teal)}.cza.no{color:#ff9a86}
+.btz{font-family:var(--zh)}
+.rc .btr{min-height:44px;font-family:var(--zh)}
 footer{color:var(--mut);font-size:14px}
 </style>
 </head>
@@ -249,6 +276,7 @@ footer{color:var(--mut);font-size:14px}
 <section class="band">
  <div class="wrap">
   <div class="tools" style="justify-content:flex-end;margin-bottom:12px">
+   <label><input type="checkbox" id="deep"> 全部逐句分析</label>
    <label><input type="checkbox" id="showde" checked> 顯示德文翻譯</label>
    <label for="rate">朗讀速度</label>
    <select id="rate"><option value="0.75">慢</option><option value="0.9" selected>中</option><option value="1">正常</option></select>
@@ -277,7 +305,7 @@ footer{color:var(--mut);font-size:14px}
  <div class="wrap">
   <div class="tools" style="justify-content:space-between">
    <h2>我的生詞本</h2>
-   <button type="button" class="spk" id="cp">複製（Anki 格式）</button>
+   <button type="button" class="spk tog" id="cp">複製（Anki 格式）</button>
   </div>
   <p class="de">Gespeicherte Vokabeln aus allen Lektionen – nur in diesem Browser. Kopieren liefert Tab-getrennte Zeilen für Anki.</p>
   <div id="wl"></div>
@@ -434,14 +462,17 @@ let LIBREADY=false,DB=null,BASE='',LES=null,CURID=store.get('cur',null);
 let LIB=new Map(),WORDS=new Map();
 store.get('hist',[]).forEach(L=>{if(L&&L.id!=null){L.id=String(L.id);LIB.set(L.id,L)}});
 store.get('sw',[]).forEach(w=>{if(w&&w.zh)WORDS.set(w.zh,w)});
-{const s=store.get('sampleState',null);if(s){SAMPLE.qs=s.qs||{};SAMPLE.rs=s.rs||{};SAMPLE.answers=A(s.answers)}}
+const SKEYS=['qs','rs','answers','study','cz','lb','bt'];
+const sampleState=()=>{const o={};SKEYS.forEach(k=>{if(SAMPLE[k]!=null)o[k]=SAMPLE[k]});o.sbs=A(SAMPLE.sections).map(x=>x.sb||null);return clone(o)};
+function applySample(o){if(!o)return;SKEYS.forEach(k=>{if(o[k]!=null)SAMPLE[k]=clone(o[k])});A(o.sbs).forEach((sb,i)=>{if(sb&&SAMPLE.sections[i])SAMPLE.sections[i].sb=clone(sb)})}
+applySample(store.get('sampleState',null));
 const created=L=>+(L.created||L.id)||0;
 const sortedLib=()=>[...LIB.values()].sort((a,b)=>created(b)-created(a));
 function cacheLocal(){
  const a=sortedLib();
  try{localStorage.setItem('hist',JSON.stringify(a))}catch(e){try{localStorage.setItem('hist',JSON.stringify(a.slice(0,5)))}catch(x){}}
  store.set('sw',[...WORDS.values()]);
- store.set('sampleState',{qs:SAMPLE.qs||{},rs:SAMPLE.rs||{},answers:SAMPLE.answers||[]});
+ store.set('sampleState',sampleState());
 }
 const pend=new Map(),inflight=new Set();
 const pending=p=>pend.has(p)||inflight.has(p);
@@ -458,7 +489,7 @@ const wid=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return 'w'+
 const saveT={};
 function saveLesson(L,now){
  clearTimeout(saveT[L.id]);
- const go=()=>{cacheLocal();put(lPath(L.id),L.sample?{id:'sample',qs:L.qs||{},rs:L.rs||{},answers:L.answers||[]}:clone(L))};
+ const go=()=>{cacheLocal();put(lPath(L.id),L.sample?{id:'sample',...sampleState()}:clone(L))};
  if(now)go();else saveT[L.id]=setTimeout(go,1200);
 }
 function setCur(id){CURID=id;store.set('cur',id);put(BASE+'/state',{cur:id})}
@@ -483,7 +514,7 @@ function sync(s,e){
   const remote=new Map();let st=null;
   snap.docs.forEach(d=>{const v=d.data();if(!v||v.id==null)return;if(v.id==='sample')st=v;else remote.set(String(v.id),v)});
   if(fc||lFirst){for(const [id,L] of LIB)if(!remote.has(id)){remote.set(id,L);if(!fc)put(lPath(id),clone(L))}}
-  if(lFirst&&!fc){lFirst=false;if(st&&!SAMPLE.touched){SAMPLE.qs=clone(st.qs)||{};SAMPLE.rs=clone(st.rs)||{};SAMPLE.answers=A(clone(st.answers));if(LES&&LES.sample)render(SAMPLE)}}
+  if(lFirst&&!fc){lFirst=false;if(st&&!SAMPLE.touched){applySample(st);if(LES&&LES.sample)render(SAMPLE)}}
   const next=new Map();
   for(const [id,v] of remote){const k=LIB.get(id);next.set(id,LES&&LES.id===id?LES:(k&&(k===v||ACTIVE.has(id)))?k:clone(v))}
   for(const [id,L] of LIB)if(!next.has(id)&&pending(lPath(id)))next.set(id,L);
@@ -517,16 +548,17 @@ function sync(s,e){
 
 /* ---------- lesson rendering ---------- */
 const SAY=[];
-const fmt=(s,terms)=>{
- let h=esc(s);
- if(terms&&terms.length){
-  const list=terms.map((t,i)=>({k:esc(t.zh||''),i})).filter(t=>t.k.length>=2).sort((a,b)=>b.k.length-a.k.length);
-  if(list.length){const map=new Map(list.map(t=>[t.k,t.i]));
-   const re=new RegExp(list.map(t=>t.k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
-   h=h.replace(re,m=>`<button type="button" class="term" data-v="${map.get(m)}">${m}</button>`);}
- }
+const fmt=(s,terms,marks)=>{
+ let h=esc(s);const map=new Map();
+ const add=(k,x)=>{if(k&&k.trim()&&!map.has(k))map.set(k,x)};
+ A(marks).forEach(m=>add(esc(m),{t:'m'}));
+ A(terms).forEach((t,i)=>{const k=esc(t&&t.zh||'');if(k.length>=2)add(k,{t:'v',i})});
+ if(map.size){const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
+  const re=new RegExp(keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+  h=h.replace(re,m=>{const x=map.get(m);return x.t==='m'?`<mark class="fr">${m}</mark>`:`<button type="button" class="term" data-v="${x.i}">${m}</button>`});}
  return h.replace(/\b([VIRCk])_([A-Za-z0-9]+)/g,'$1<sub>$2</sub>');
 };
+const sid=t=>(SAY.push(t),SAY.length-1);
 function svgNode(s){
  if(!s||!window.DOMPurify)return null;
  const frag=DOMPurify.sanitize(String(s),{USE_PROFILES:{svg:true,svgFilters:true},FORBID_TAGS:['style','foreignObject','image','a','script'],RETURN_DOM_FRAGMENT:true});
@@ -556,16 +588,54 @@ function recallHTML(L,i){
 function markQuiz(li,q,o){li.querySelectorAll('.opt').forEach((b,j)=>{b.classList.remove('ok','no');if(j===q.answer)b.classList.add('ok')});if(o!==q.answer){const b=li.querySelectorAll('.opt')[o];if(b)b.classList.add('no')}li.querySelector('.ex').hidden=false}
 const figHTML=(s,i,L)=>s.svg?`<figure class="paper" data-f="${i}"><figcaption>${esc(s.caption)}</figcaption></figure>`:s.fig?`<figure class="paper pend" data-p="${i}"><div class="ph">${s.fig.state==='error'?`<p>這張圖沒有畫成功：${esc(s.fig.err||'')}</p><button type="button" class="stop" data-redraw="${i}">重畫這張圖</button>`:s.fig.drawing?'<p>Claude 正在畫這張圖…</p><span class="bar"><i></i></span>':ACTIVE.has(L.id)?'<p>這張圖排隊等待繪製。</p>':`<p>這張圖還沒畫。</p><button type="button" class="stop" data-redraw="${i}">畫這張圖</button>`}</div><figcaption>${esc(s.caption||'')}</figcaption></figure>`:'';
 function mountFigs(L){document.querySelectorAll('#lesson figure[data-f]').forEach(f=>{if(f.querySelector('svg'))return;const n=svgNode((L.sections[+f.dataset.f]||{}).svg);if(n)f.prepend(n);else f.remove()})}
-function updateFig(L,i){
- if(!LES||LES.id!==L.id)return;if(LES!==L)LES.sections=L.sections;
- const sec=document.querySelectorAll('#lesson .cols > div > .sec')[i];if(!sec)return;
- const old=sec.querySelector('figure'),tmp=document.createElement('div');tmp.innerHTML=figHTML(L.sections[i],i,L);const nf=tmp.firstElementChild;
- if(old){if(nf)old.replaceWith(nf);else old.remove()}else if(nf)sec.append(nf);
- mountFigs(L);
+const SBON=new Set();let DEEP=!!store.get('deep',false);
+const sbShow=i=>DEEP?!SBON.has(i):SBON.has(i);
+function sbHTML(s,i,L){
+ const sb=s.sb;if(!sb)return '';
+ if(sb.state==='done')return `<div class="sb">${A(sb.sentences).map(x=>`<div class="sen"><p class="zs">${fmt(x.zh,A(L.vocab),x.marks)} ${sayBtn(x.zh)}</p>${x.frame?`<p class="frm">${fmt(x.frame)}</p>`:''}${x.de?`<p class="de tr">${esc(x.de)}</p>`:''}${x.note?`<p class="note">${esc(x.note)}</p>`:''}</div>`).join('')}</div>`;
+ if(sb.state==='error')return `<p class="empty">逐句分析失敗：${esc(sb.err||'')}</p><button type="button" class="stop" data-mkstudy="">重新分析</button>`;
+ return `<p class="empty">逐句分析準備中…</p>${sb.busy?'<span class="bar"><i></i></span>':''}`;
 }
+function secHTML(s,i,L){
+ const V=A(L.vocab),has=!!s.sb,show=has&&sbShow(i);
+ const paras=String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('');
+ return `<section class="sec" data-sec="${i}"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}${has?`<button type="button" class="spk tog${show?' on2':''}" data-sbt="${i}">${show?'看原文':'逐句分析'}</button>`:''}</h3>${show?sbHTML(s,i,L):`<div class="body">${paras}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}`}${figHTML(s,i,L)}</section>`;
+}
+function updSec(L,i){
+ if(!LES||LES.id!==L.id)return;if(LES!==L)LES.sections=L.sections;
+ const old=document.querySelector(`#lesson .sec[data-sec="${i}"]`);if(!old)return;
+ const t=document.createElement('div');t.innerHTML=secHTML(L.sections[i],i,L);old.replaceWith(t.firstElementChild);mountFigs(L);
+}
+const updateFig=updSec;
+const cjk=p=>String(p||'').match(/[\u3400-\u9fff]+/g)||[];
+const normA=x=>String(x||'').replace(/[\s，。、．.,!?！？「」『』：:；;（）()…⋯\-－]/g,'').toLowerCase();
+const okA=(v,ans)=>{const n=normA(v);return !!n&&String(ans||'').split(/[／\/]/).some(a=>normA(a)===n)};
+const ansHTML=(st,ans)=>st&&st.ok===true?'<span class="cza ok">✓ 對了</span>':st&&st.ok===false?`<span class="cza no">✗ 答案：${esc(ans)}</span>`:'<span class="cza"></span>';
+function studyHTML(L){
+ const S=L.study,head='<h3>精讀：詞彙與句型</h3><p class="de">Schlüsselwörter nach gemeinsamen Zeichen, Satzmuster, typische Fallen und Übungen zu dieser Lektion.</p>';
+ if(!S||S.state!=='done')return head+(!S?'<p class="empty">這一課還沒有精讀分析。</p><button type="button" class="go" data-mkstudy="">產生精讀分析</button>':S.state==='error'?`<p class="empty">分析失敗：${esc(S.err||'')}</p><button type="button" class="go" data-mkstudy="">重新分析</button>`:`<p class="empty">Claude 正在分析這一課…</p>${S.busy?'<span class="bar"><i></i></span>':''}`);
+ const row=t=>`<button type="button" class="ft" data-s="${sid(t.zh)}"><b>${esc(t.zh)}</b><span class="py">${esc(t.pinyin)}</span><span class="de">${esc(t.de)}</span>${t.parts_de?`<span class="parts">${esc(t.parts_de)}</span>`:''}</button>`;
+ const fam=A(S.families).map(f=>`<div class="fam"><div class="fh"><b>${esc(f.char)}</b><span>${esc(f.meaning_de)}</span></div>${A(f.terms).map(row).join('')}</div>`).join('');
+ const ph=A(S.phrases).map(p=>`<tr><td class="pat">${fmt(p.pattern)}</td><td>${esc(p.de)}</td><td>${fmt(p.example,null,cjk(p.pattern))}</td></tr>`).join('');
+ const cz=L.cz||{},lb=L.lb||{},bt=L.bt||{};
+ const clz=A(S.cloze).map((c,i)=>{const st=cz[i]||{},pt=String(c.text||'').split(/＿+|_{2,}/);return `<div class="czr"><span>${fmt(pt[0])}</span><input class="czi${st.ok===true?' ok':st.ok===false?' no':''}" data-k="cz" data-i="${i}" value="${esc(st.v||'')}" aria-label="填空 ${i+1}" autocomplete="off"><span>${fmt(pt.slice(1).join('＿＿'))}</span><button type="button" class="stop ckz" data-k="cz" data-i="${i}">檢查</button>${ansHTML(st,c.answer)}</div>`}).join('');
+ const lab=A(S.label).map((l,i)=>{const st=lb[i]||{};return `<div class="czr"><span class="lde">${esc(l.de)}</span><span>→</span><input class="czi${st.ok===true?' ok':st.ok===false?' no':''}" data-k="lb" data-i="${i}" value="${esc(st.v||'')}" aria-label="中文 ${esc(l.de)}" autocomplete="off"><button type="button" class="stop ckz" data-k="lb" data-i="${i}">檢查</button>${ansHTML(st,l.zh)}</div>`}).join('');
+ const btr=A(S.backtrans).map((b,i)=>{const st=bt[i]||{};return `<div class="rc"><p class="rq">${i+1}. ${esc(b.de)}</p><textarea class="rta bti" data-i="${i}" rows="2" aria-label="翻譯 ${i+1}" placeholder="翻成中文…">${esc(st.a||'')}</textarea><button type="button" class="stop btr" data-i="${i}">${st.show?'隱藏答案':'看答案'}</button><p class="btz"${st.show?'':' hidden'}>${fmt(b.zh,A(L.vocab))} ${sayBtn(b.zh)}</p></div>`}).join('');
+ return head+
+ (fam?`<h4>詞彙家族 · Wortfamilien</h4><p class="de">Antippen zum Anhören. Wer die Zeichen kennt, kann neue Fachwörter oft selbst erschließen.</p><div class="fams">${fam}</div>`:'')+
+ (A(S.terms).length?`<h4>其他重要詞彙</h4><div class="terms2">${A(S.terms).map(row).join('')}</div>`:'')+
+ (ph?`<h4>連接詞與句型 · Satzmuster</h4><div class="scroll"><table class="ph stack"><thead><tr><th>句型</th><th>Bedeutung</th><th>課文例句</th></tr></thead><tbody>${ph}</tbody></table></div>`:'')+
+ (A(S.measure).length?`<h4>量詞 · Zählwörter</h4><ul class="traps">${A(S.measure).map(m=>`<li><b>${esc(m.mw)}</b> ${esc(m.de)} · ${fmt(m.example)}</li>`).join('')}</ul>`:'')+
+ (A(S.traps).length?`<h4>容易混淆 · Fallen</h4><ul class="traps">${A(S.traps).map(t=>`<li><b>${fmt(t.title)}</b> · <span class="de">${esc(t.de)}</span></li>`).join('')}</ul>`:'')+
+ (clz?`<h4>練習一：填空 · Lückentext</h4>${clz}`:'')+
+ (lab?`<h4>練習二：從記憶寫出中文 · Aus dem Gedächtnis</h4><p class="de">Am besten mit der Skizze aus der Lektion: Teile benennen, ohne nachzusehen.</p>${lab}`:'')+
+ (btr?`<h4>練習三：德翻中 · Rückübersetzung</h4>${btr}`:'')+
+ '<p class="de" style="margin-top:14px">Danach: unten frei erklären (主動回想).</p>';
+}
+function updStudy(L){if(!LES||LES.id!==L.id)return;if(LES!==L)LES.study=L.study;const el=$('#study');if(el)el.innerHTML=studyHTML(L)}
 function render(L){
- LES=L;const V=A(L.vocab);
- const secs=A(L.sections).map((s,i)=>`<section class="sec"><h3>${esc(s.heading)} ${sayBtn(s.heading+'。'+s.body)}</h3><div class="body">${String(s.body||'').split(/\n+/).filter(Boolean).map(p=>`<p>${fmt(p,V)}</p>`).join('')}</div>${s.de?`<p class="de tr">${fmt(s.de)}</p>`:''}${figHTML(s,i,L)}</section>`).join('');
+ if(!LES||LES.id!==L.id)SBON.clear();LES=L;const V=A(L.vocab);
+ const secs=A(L.sections).map((s,i)=>secHTML(s,i,L)).join('')+`<section class="sec study" id="study">${studyHTML(L)}</section>`;
  const voc=V.map((v,i)=>`<div class="vrow"><button type="button" class="vc" data-v="${i}"><b>${esc(v.zh)}</b><span class="py">${esc(v.pinyin)}</span><span>${esc(v.zhuyin)}</span><span class="de">${esc(v.de)}</span></button><button type="button" class="sv" data-w="${i}">＋存</button></div>`).join('');
  const quiz=A(L.quiz).map((q,i)=>`<li>${fmt(q.q)}<div class="opts">${A(q.options).map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}">${fmt(o)}</button>`).join('')}</div><p class="ex" hidden>${fmt(q.explain)}</p></li>`).join('');
  const rec=A(L.recall).length?A(L.recall).map((r,i)=>recallHTML(L,i)).join(''):'<p class="empty">這一課還沒有簡答題。</p><button type="button" class="go" id="mkrec">請 Claude 出簡答題</button>';
@@ -671,7 +741,8 @@ async function runJob(j,sample){
  if(j.tries>3){j.state='error';j.err='已經中斷好幾次了，請按「重試」。';saveJob(j);return}
  const ctl=new AbortController();CTRL.set(j.id,ctl);ACTIVE.add(j.id);
  try{
-  let L=j.lessonId&&LIB.get(j.lessonId);
+  let L=j.lessonId&&getL(j.lessonId);
+  if(!L&&j.kind==='study'){dropJob(j);return}
   if(!L){
    j.state='writing';j.progress=0;saveJob(j);
    const r=await sample(lessonPrompt(j),{modelTier:'complex',signal:ctl.signal,cache:false,onText:({text})=>{j.progress=text.length;renderQueue()}});
@@ -679,19 +750,22 @@ async function runJob(j,sample){
    L=parseJ(r.text);
    if(!A(L.sections).length)throw new Error('課程內容是空的，請再試一次。');
    L.created=Date.now();L.id=String(L.created);L.topic=j.topic;L.level=j.level;L.qs={};L.rs={};L.answers=[];
-   L.sections=A(L.sections).map(s=>{const f=String(s.figure||'').trim();const o={heading:s.heading,body:s.body,de:s.de,caption:s.caption||'',svg:''};if(f)o.fig={brief:f,state:'pending'};return o});
-   L.figBrief=true;
+   L.sections=A(L.sections).map(s=>{const f=String(s.figure||'').trim();const o={heading:s.heading,body:s.body,de:s.de,caption:s.caption||'',svg:'',sb:{state:'pending'}};if(f)o.fig={brief:f,state:'pending'};return o});
+   L.figBrief=true;L.study={state:'pending'};
    LIB.set(L.id,L);ACTIVE.add(L.id);saveLesson(L,true);
    j.lessonId=L.id;j.state='drawing';saveJob(j);
    ready(L);
   }
   ACTIVE.add(L.id);
-  const todo=L.sections.map((s,i)=>i).filter(i=>L.sections[i].fig&&L.sections[i].fig.state==='pending');
-  j.state='drawing';j.figTotal=L.sections.filter(s=>s.fig).length;saveJob(j);
-  await pool(todo,2,i=>drawFig(L,i,sample,ctl.signal,j));
+  const tasks=[];
+  if(L.study&&L.study.state==='pending')tasks.push(()=>doStudy(L,sample,ctl.signal));
+  L.sections.forEach((s,i)=>{if(s.sb&&s.sb.state==='pending')tasks.push(()=>doSent(L,i,sample,ctl.signal))});
+  L.sections.forEach((s,i)=>{if(s.fig&&s.fig.state==='pending')tasks.push(()=>drawFig(L,i,sample,ctl.signal,null))});
+  j.state='drawing';j.taskTotal=tasks.length;j.taskDone=0;saveJob(j);
+  await pool(tasks,2,async t=>{await t();j.taskDone++;saveJob(j)});
   dropJob(j);
-  const bad=L.sections.filter(s=>s.fig&&s.fig.state==='error').length;
-  toast(bad?`「${L.title}」完成了，但有 ${bad} 張圖沒畫成功，可以在課程裡按「重畫」。`:`「${L.title}」的圖都畫好了。`,L.id);
+  const bad=L.sections.filter(s=>(s.fig&&s.fig.state==='error')||(s.sb&&s.sb.state==='error')).length+(L.study&&L.study.state==='error'?1:0);
+  toast(bad?`「${L.title}」完成了，但有 ${bad} 個部分沒成功，可以在課程裡重試。`:`「${L.title}」全部完成：分析和圖都準備好了。`,L.id);
  }catch(e){
   if(e&&e.code==='cancelled'){dropJob(j)}
   else{j.state='error';j.err=errText(e);j.lease=null;saveJob(j)}
@@ -711,20 +785,77 @@ async function drawFig(L,i,sample,signal,j){
  s.fig.drawing=false;saveLesson(L,true);updateFig(L,i);
  if(j){j.figDone=L.sections.filter(x=>x.fig&&x.fig.state!=='pending').length;saveJob(j)}
 }
+const studyPrompt=L=>`You are helping a German native speaker (Mandarin level: ${L.level||'B1'}) study a Taiwanese-Mandarin semiconductor text intensively.
+Text:
+${A(L.sections).map(x=>x.heading+'\n'+x.body).join('\n\n').slice(0,7000)}
+
+Analyse the LANGUAGE of this text. All explanations in German. Pinyin with tone marks and Taiwan readings (e.g. 期 qí, 質 zhí where usual in Taiwan). Traditional characters only. Use only words and sentences that actually appear in the text.
+Return ONLY one JSON object:
+{"families": [4 to 7 items {"char": one character shared by several technical terms of the text, "meaning_de": its meaning, "terms": [{"zh": term, "pinyin": pinyin, "de": German meaning, "parts_de": short breakdown such as "閘 Schleuse + 極 Pol"}]}],
+"terms": [up to 15 other important words from the text {"zh", "pinyin", "de"}],
+"phrases": [10 to 20 connector phrases and sentence frames used in the text {"pattern": e.g. "A 接到 B" or "跟 A 比起來", "de": meaning and function in German, "example": the exact fragment from the text}],
+"measure": [0 to 4 measure words used in the text {"mw", "de", "example"}],
+"traps": [3 to 6 items {"title": the confusable words, or a Taiwan vs. mainland term pair, "de": short German explanation}],
+"cloze": [6 to 8 items {"text": a sentence from the text with exactly ONE gap written as ＿＿ replacing a key term or connector phrase, "answer": the missing text}],
+"label": [6 to 10 items {"de": German technical term, "zh": the Chinese term used in the text}],
+"backtrans": [3 items {"de": natural German sentence matching one sentence of the text, "zh": that Chinese sentence}]}`;
+const sentPrompt=(L,x)=>`You are helping a German native speaker learning Taiwanese Mandarin read a technical text sentence by sentence.
+Lesson: ${L.title}
+Text:
+${x.body}
+
+Split the text into sentences (end at 。？！, or at ； or ： when the sentence is long). Copy each sentence's characters exactly as in the text, punctuation included; do not change or drop anything. For each sentence return:
+"zh": the exact sentence,
+"frame": its skeleton: connector words kept, content replaced by letters, frames in square brackets, e.g. "[A 接到 B] ×3，[我們把 X 叫做 Y]" or "[跟 ⟨A⟩ 比起來]，[這就是 ⟨…⟩ 的原因]",
+"marks": [the connector words and phrases of the frame, each copied verbatim as it occurs in the sentence, e.g. "接到", "叫做", "跟", "比起來"],
+"de": natural German translation,
+"note": one short German tip on the hardest part (word order, a complement, a confusable word), or "".
+Return ONLY one JSON object: {"sentences": [...]}`;
+async function doStudy(L,sample,signal){
+ L.study={state:'pending',busy:true};updStudy(L);
+ try{
+  const r=await sample(studyPrompt(L),{modelTier:'complex',signal,cache:false});
+  if(r.truncated)throw new Error('回答太長被截斷了。');
+  const d=parseJ(r.text);if(!A(d.phrases).length&&!A(d.families).length)throw new Error('沒有收到分析內容。');
+  L.study={...d,state:'done'};
+ }catch(e){if(e&&e.code==='cancelled'){L.study={state:'pending'};updStudy(L);throw e}L.study={state:'error',err:errText(e)}}
+ saveLesson(L,true);updStudy(L);
+}
+async function doSent(L,i,sample,signal){
+ const x=L.sections[i];x.sb={state:'pending',busy:true};updSec(L,i);
+ try{
+  const r=await sample(sentPrompt(L,x),{modelTier:'default',signal,cache:false});
+  if(r.truncated)throw new Error('回答太長被截斷了。');
+  const d=parseJ(r.text);if(!A(d.sentences).length)throw new Error('沒有收到句子分析。');
+  x.sb={state:'done',sentences:d.sentences};
+ }catch(e){if(e&&e.code==='cancelled'){x.sb={state:'pending'};updSec(L,i);throw e}x.sb={state:'error',err:errText(e)}}
+ saveLesson(L,true);updSec(L,i);
+}
+function enqueueStudy(L){
+ if(!L)return;
+ if([...JOBS.values()].some(j=>j.lessonId===L.id&&j.state!=='error')){toast('這一課已經在佇列裡了。');return}
+ [...JOBS.values()].filter(j=>j.lessonId===L.id).forEach(dropJob);
+ if(!L.study||L.study.state==='error')L.study={state:'pending'};
+ A(L.sections).forEach(x=>{if(!x.sb||x.sb.state==='error')x.sb={state:'pending'}});
+ if(L.sample)SAMPLE.touched=true;
+ saveLesson(L,true);
+ const j={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'study',lessonId:L.id,topic:L.title+'（精讀分析）',lv:$('#lv').value,dp:$('#dp').value,level:L.level||'',state:'queued',created:Date.now(),tries:0};
+ JOBS.set(j.id,j);saveJob(j);render(L);toast('已加入佇列：精讀分析。');pump();
+}
 async function redraw(L,i,btn){
  const sample=await sampleP;if(!sample)return;
  btn.disabled=true;L.sections[i].fig.state='pending';ACTIVE.add(L.id);
  try{await drawFig(L,i,sample,undefined,null)}catch(e){}finally{ACTIVE.delete(L.id)}
 }
 function ready(L){
- if(!LES||LES.sample){setCur(L.id);render(L);toast(`「${L.title}」的內容好了，圖還在畫。`)}
- else toast(`「${L.title}」的內容已經準備好了（圖還在畫）。`,L.id);
+ if(!LES||LES.sample){setCur(L.id);render(L);toast(`「${L.title}」的課文好了，分析和圖還在準備。`)}
+ else toast(`「${L.title}」的課文已經準備好了（分析和圖還在準備）。`,L.id);
 }
 let qRaf=0;
 function renderQueue(){
  if(qRaf)return;qRaf=requestAnimationFrame(()=>{qRaf=0;
   const js=[...JOBS.values()].sort((a,b)=>a.created-b.created);
-  const txt=j=>j.state==='queued'?(leasedElsewhere(j)?'在另一個分頁處理中':'排隊中'):j.state==='writing'?`Claude 正在撰寫內容… ${j.progress?j.progress+' 字元':'（思考中）'}`:j.state==='drawing'?`正在畫圖 ${j.figDone||0}/${j.figTotal||'?'}`:'失敗：'+(j.err||'');
+  const txt=j=>j.state==='queued'?(leasedElsewhere(j)?'在另一個分頁處理中':'排隊中'):j.state==='writing'?`Claude 正在撰寫內容… ${j.progress?j.progress+' 字元':'（思考中）'}`:j.state==='drawing'?`分析與繪圖 ${j.taskDone||0}/${j.taskTotal||'?'}`:'失敗：'+(j.err||'');
   $('#queue').innerHTML=js.length?`<p class="qh">背景生成 · ${js.length} 個工作</p>`+js.map(j=>`<div class="job${j.state==='error'?' bad':''}"><div><b>${esc(j.topic)}</b><span>${esc(txt(j))}</span>${['writing','drawing'].includes(j.state)?'<span class="bar"><i></i></span>':''}</div><div class="jb">${j.lessonId&&LIB.has(j.lessonId)?`<button type="button" class="stop" data-open="${esc(j.lessonId)}">打開</button>`:''}${j.state==='error'?`<button type="button" class="stop" data-jretry="${esc(j.id)}">重試</button><button type="button" class="stop" data-jrm="${esc(j.id)}">移除</button>`:`<button type="button" class="stop" data-jcancel="${esc(j.id)}">取消</button>`}</div></div>`).join(''):'';
   const busyN=js.filter(j=>j.state!=='error').length;
   document.title=(busyN?`(${busyN}) `:'')+'半導體中文學習室';
@@ -868,6 +999,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.q!==undefined){const i=+b.dataset.q,o=+b.dataset.o,q=A(LES.quiz)[i];if(!q)return;markQuiz(b.closest('li'),q,o);LES.qs=LES.qs||{};LES.qs[i]=o;if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true);renderLib();return}
  if(b.dataset.topic)return enqueue(b.dataset.topic);
  if(b.dataset.redraw!==undefined)return redraw(LES,+b.dataset.redraw,b);
+ if(b.dataset.mkstudy!==undefined)return enqueueStudy(LES);
+ if(b.dataset.sbt!==undefined){const i=+b.dataset.sbt;SBON.has(i)?SBON.delete(i):SBON.add(i);updSec(LES,i);return}
+ if(b.classList.contains('ckz'))return checkCz(b);
+ if(b.classList.contains('btr')){const i=+b.dataset.i;LES.bt=LES.bt||{};const st=LES.bt[i]={...(LES.bt[i]||{})};st.show=!st.show;b.textContent=st.show?'隱藏答案':'看答案';b.parentElement.querySelector('.btz').hidden=!st.show;if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true);return}
  if(b.dataset.jcancel!==undefined){const j=JOBS.get(b.dataset.jcancel);if(!j)return;if(CTRL.has(j.id))CTRL.get(j.id).abort();else dropJob(j);return}
  if(b.dataset.jretry!==undefined){const j=JOBS.get(b.dataset.jretry);if(!j)return;j.state='queued';j.tries=0;j.err=null;j.lease=null;saveJob(j);pump();return}
  if(b.dataset.jrm!==undefined){const j=JOBS.get(b.dataset.jrm);if(j)dropJob(j);return}
@@ -878,6 +1013,22 @@ document.addEventListener('click',e=>{
   if(LES&&LES.id===id){setCur(null);render(SAMPLE)}else renderLib();
   if(DB)sync('ok');return}
 });
+function checkCz(b){
+ const k=b.dataset.k,i=+b.dataset.i,S=LES.study||{},it=(k==='cz'?A(S.cloze):A(S.label))[i];if(!it)return;
+ const inp=b.parentElement.querySelector('.czi'),ans=k==='cz'?it.answer:it.zh,ok=okA(inp.value,ans);
+ LES[k]=LES[k]||{};LES[k][i]={v:inp.value,ok};
+ inp.classList.toggle('ok',ok);inp.classList.toggle('no',!ok);
+ const t=document.createElement('div');t.innerHTML=ansHTML(LES[k][i],ans);b.parentElement.querySelector('.cza').replaceWith(t.firstElementChild);
+ if(LES.sample)SAMPLE.touched=true;saveLesson(LES,true);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('czi')){e.preventDefault();const b=e.target.parentElement.querySelector('.ckz');if(b)checkCz(b)}});
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t.classList||!LES)return;
+ if(t.classList.contains('czi')){const k=t.dataset.k,i=+t.dataset.i;LES[k]=LES[k]||{};LES[k][i]={v:t.value};t.classList.remove('ok','no');if(LES.sample)SAMPLE.touched=true;saveLesson(LES)}
+ else if(t.classList.contains('bti')){const i=+t.dataset.i;LES.bt=LES.bt||{};LES.bt[i]={...(LES.bt[i]||{}),a:t.value};if(LES.sample)SAMPLE.touched=true;saveLesson(LES)}
+});
+$('#deep').checked=DEEP;
+$('#deep').addEventListener('change',e=>{DEEP=e.target.checked;store.set('deep',DEEP);SBON.clear();if(LES)A(LES.sections).forEach((x,i)=>updSec(LES,i))});
 $('#showde').addEventListener('change',e=>document.body.classList.toggle('hide-de',!e.target.checked));
 
 /* ---------- boot ---------- */
