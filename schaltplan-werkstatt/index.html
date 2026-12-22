@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電路圖學堂</title>
+<meta name="claude:search" content="An interactive course for reading and understanding circuit diagrams, in Taiwanese Mandarin with German translations. Ten lessons go from schematic symbols, Ohm's law, LEDs, series and parallel circuits, voltage dividers and RC charging to rectifiers, the MOSFET as a switch, the CMOS inverter and the DRAM memory cell. Each lesson has a live schematic with sliders and animated current, a step-by-step guide to reading the diagram, a real-world application, vocabulary with pinyin, a quiz and a box to ask Claude. Dark navy electronics-lab look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d48;--deep:#0e1a42;--line:#26336b;--ink:#eef2ff;--mut:#a9b4d6;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Red Hat Text",var(--zh);overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Red Hat Display",var(--zh);line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+h3{font-size:20px;font-weight:700;font-family:var(--zh)}
+p{margin:.5em 0}
+.brand{color:var(--teal);font-weight:600;margin:0 0 8px}
+.de{color:var(--mut);font-size:15px;font-family:"Red Hat Text",sans-serif}
+body.hide-de .de.tr{display:none}
+sub{font-size:.7em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header.band{padding-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:15px}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);vertical-align:middle}
+.tools select{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
+nav.path{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scroll-snap-type:x proximity}
+nav.path a{flex:none;scroll-snap-align:start;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;min-height:52px}
+nav.path a b{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--deep);font:800 15px "Red Hat Display",sans-serif;color:var(--mut)}
+nav.path a span{font-family:var(--zh);font-size:15px;font-weight:500;white-space:nowrap}
+nav.path a small{font-size:12px;color:var(--mut);white-space:nowrap}
+nav.path a.cur{border-color:var(--yel)}
+nav.path a.cur b{background:var(--yel);color:#0b1433}
+nav.path a.done b{background:var(--teal);color:#0b1433}
+.mod{background:var(--deep);border-block:1px solid var(--line)}
+.kick{color:var(--teal);font-weight:600;margin:0 0 6px;font-family:var(--zh)}
+.goal{font-family:var(--zh);font-size:18px;max-width:52em;text-wrap:pretty}
+.next{margin-top:28px;display:flex;justify-content:flex-end}
+.next a{display:inline-flex;align-items:center;text-decoration:none}
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:960px){.stage{grid-template-columns:minmax(0,1fr)}}
+.schp{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+#sch{width:100%;height:auto;display:block}
+.stepper{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.sthd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sthd b{font-family:var(--zh);color:var(--yel)}
+.stnav{display:flex;gap:8px}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 14px;font-family:var(--zh)}
+.btn:hover{border-color:var(--teal)}
+.btn.pri{background:var(--yel);color:#0b1433;border-color:var(--yel);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.stz{font-family:var(--zh);font-size:18px;line-height:1.75;margin:10px 0 4px}
+.side{display:grid;gap:14px;align-content:start}
+.ctl{display:grid;gap:12px;background:var(--panel);border-radius:14px;padding:14px 16px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-family:var(--zh)}
+.sl output{font-variant-numeric:tabular-nums;color:var(--yel);font-family:"Red Hat Text",sans-serif}
+input[type=range]{width:100%;height:40px;accent-color:var(--yel);margin:0}
+.seg>span{display:block;font-weight:600;font-family:var(--zh);margin-bottom:6px}
+.seg div,.btns{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btns button{min-height:44px;border:1px solid var(--line);background:var(--deep);border-radius:10px;padding:0 14px;font-family:var(--zh)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#0b1433;border-color:var(--teal);font-weight:700}
+.btns button:hover,.seg button:hover{border-color:var(--teal)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rd{background:var(--panel);border-radius:12px;padding:10px 14px}
+.rd span{display:block;font-size:13px;color:var(--mut);font-family:var(--zh)}
+.rd b{font-size:22px;font-variant-numeric:tabular-nums}
+.rd.warn b{color:#ff9a86}
+.rd.good b{color:var(--teal)}
+#ch{width:100%;display:block;background:var(--panel);border-radius:14px}
+#ch[hidden]{display:none}
+.app{background:var(--yel);color:#0b1433;border-radius:14px;padding:14px 16px}
+.app h3{font-size:18px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.app h3 small{font:600 13px "Red Hat Text",sans-serif;opacity:.7}
+.app p{font-family:var(--zh);margin:.4em 0}
+.app .de{color:#2b3352}
+#log{font-family:var(--zh);font-size:15px;background:var(--panel);border-radius:12px;padding:10px 14px;min-height:44px}
+#log:empty{display:none}
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:1000px){.lower{grid-template-columns:minmax(0,1fr)}}
+.voc{display:grid;gap:6px;margin-top:10px}
+.vb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;background:var(--panel);border:0;border-radius:10px;padding:8px 12px}
+.vb b{font:500 18px var(--zh)}
+.vb .py{color:var(--teal);font-size:14px}
+.vb .dd{color:var(--mut);font-size:14px;text-align:right}
+.q{font-family:var(--zh);margin-top:12px}
+.opts{display:grid;gap:6px;margin-top:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:8px 12px;font-family:var(--zh)}
+.opt.ok{border-color:var(--teal);background:#0f3a4a}
+.opt.no{border-color:var(--red);background:#40172a}
+.ex{color:var(--mut);font-size:15px;font-family:var(--zh)}
+textarea{width:100%;min-height:90px;background:#fff;color:#0b1433;border:0;border-radius:10px;padding:10px 12px;font:16px/1.6 var(--zh);resize:vertical;margin-top:10px}
+.ans{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:10px;font-family:var(--zh)}
+.ans .de{font-family:"Red Hat Text",sans-serif}
+.err{color:#ff9a86}
+.spk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:36px;padding:2px 10px;font-size:14px;font-family:var(--zh);vertical-align:middle}
+.spk svg{width:16px;height:16px;fill:currentColor}
+body.notts .spk{display:none}
+/* schematic */
+.w{stroke:#7f8bb5;stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cp{stroke:#eef2ff;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cp .fillc{fill:#eef2ff;stroke:none}
+.cp.hl,.w.hl,.hl .cp{stroke:var(--yel)}
+.cp.hl .fillc{fill:var(--yel)}
+.hl{filter:drop-shadow(0 0 4px rgba(247,228,99,.7))}
+.w.act{stroke:var(--teal);stroke-width:4}
+.fl{stroke:var(--teal);stroke-width:4;fill:none;stroke-dasharray:3 15;stroke-linecap:round;animation:flow .8s linear infinite;opacity:0;transition:opacity .2s}
+.fl.hl{stroke:var(--yel)}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.dot{fill:#eef2ff}
+.term{fill:var(--bg);stroke:#eef2ff;stroke-width:2.5}
+.lab{fill:var(--mut);font:14px var(--zh)}
+.labz{fill:#eef2ff;font:500 15px var(--zh)}
+.val{fill:var(--yel);font:600 16px "Red Hat Text",sans-serif;font-variant-numeric:tabular-nums}
+.big{fill:var(--yel);font:800 22px "Red Hat Display",sans-serif}
+.pol{fill:#eef2ff;font:700 16px "Red Hat Text",sans-serif}
+.on .cp,.cp.on{stroke:var(--teal)}
+.chan{stroke:#58607e;stroke-width:4}
+.chan.on{stroke:var(--teal);stroke-width:5}
+.hide{display:none}
+@media(max-width:600px){.schp{padding:8px 4px}.stepper{margin-inline:10px}.lab{font-size:18px}.labz{font-size:18px}.val{font-size:19px}.big{font-size:25px}}
+.sym-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px}
+.sym{align-content:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:2px}
+.sym:hover{border-color:var(--teal)}
+.sym svg{width:100%;height:78px;display:block}
+.sym b{font:500 18px var(--zh)}
+.sym .py{color:var(--teal);font-size:13px}
+.sym .dd{color:var(--mut);font-size:13px}
+.sym .ex2 .de{font-size:13px}
+.sym .ex2{font-family:var(--zh);font-size:13px;color:var(--ink);border-top:1px solid var(--line);padding-top:4px;margin-top:4px}
+.quizbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:640px){.quizbox{grid-template-columns:minmax(0,1fr)}}
+.quizbox svg{width:100%;height:150px}
+footer{color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <p class="brand">電路圖學堂 · Schaltpläne verstehen, auf taiwanischem Mandarin</p>
+    <h1>從電池到記憶體</h1>
+    <p class="de">Zehn Lektionen: von Schaltzeichen und dem ohmschen Gesetz bis zu MOSFET, CMOS und der DRAM-Zelle – jede mit einem Live-Schaltplan zum Ausprobieren.</p>
+   </div>
+   <div class="tools">
+    <label><input type="checkbox" id="showde" checked> 顯示德文翻譯</label>
+    <label for="rate">朗讀</label>
+    <select id="rate"><option value="0.75">慢</option><option value="0.9" selected>中</option><option value="1">正常</option></select>
+   </div>
+  </div>
+  <nav class="path" id="path" aria-label="課程"></nav>
+ </div>
+</header>
+<main id="main"></main>
+<footer class="band"><div class="wrap">數值是簡化模型，用來理解原理。· Die Zahlen stammen aus vereinfachten Modellen und dienen dem Verständnis.</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const sampleP=use('sample');
+let tts=null;use('tts').then(t=>{tts=t;if(!t)document.body.classList.add('notts')});
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.8 5.7a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8z"/></svg>';
+const SAY=[];const sb=t=>{SAY.push(t);return `<button type="button" class="spk" data-s="${SAY.length-1}">${SPK}朗讀</button>`};
+function say(t){if(!tts||!t)return;tts.speak(String(t).replace(/\b([VIRC])_([A-Za-z0-9]+)/g,'$1 $2').slice(0,2000),{language:'zh-TW',rate:+$('#rate').value}).catch(()=>{})}
+const sub=s=>String(s).replace(/\b([VIRCPQ])_([A-Za-z0-9]+)/g,'$1<sub>$2</sub>');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- number formats ---------- */
+const fR=r=>r>=1e6?(r/1e6).toFixed(2)+' MΩ':r>=1e3?(r/1e3).toFixed(r>=1e4?1:2)+' kΩ':r<10?r.toFixed(2)+' Ω':Math.round(r)+' Ω';
+const fI=a=>a>=1?a.toFixed(2)+' A':a>=1e-3?(a*1e3).toFixed(a>=.1?0:1)+' mA':a>1e-7?(a*1e6).toFixed(0)+' µA':'0 A';
+const fV=v=>v.toFixed(2)+' V';
+const fP=p=>p>=1?p.toFixed(2)+' W':p>1e-6?(p*1e3).toFixed(1)+' mW':'0 W';
+const fC=c=>c>=1e-3?(c*1e3).toFixed(1)+' mF':(c*1e6).toFixed(0)+' µF';
+const fT=t=>t>=1?t.toFixed(2)+' s':(t*1e3).toFixed(0)+' ms';
+
+/* ---------- schematic helpers ---------- */
+const at=(x,y,a)=>`translate(${x} ${y})${a?` rotate(${a})`:''}`;
+const S={
+ R:'<polyline points="-30,0 -18,0 -15,-8 -9,8 -3,-8 3,8 9,-8 15,8 18,0 30,0"/>',
+ B:'<line x1="-30" y1="0" x2="-5" y2="0"/><line x1="-5" y1="-18" x2="-5" y2="18"/><line x1="5" y1="-10" x2="5" y2="10" stroke-width="5"/><line x1="5" y1="0" x2="30" y2="0"/>',
+ C:'<line x1="-30" y1="0" x2="-6" y2="0"/><line x1="-6" y1="-16" x2="-6" y2="16" stroke-width="3.5"/><line x1="6" y1="-16" x2="6" y2="16" stroke-width="3.5"/><line x1="6" y1="0" x2="30" y2="0"/>',
+ D:'<line x1="-30" y1="0" x2="-10" y2="0"/><polygon class="fillc" points="-10,-11 -10,11 10,0"/><line x1="10" y1="-11" x2="10" y2="11"/><line x1="10" y1="0" x2="30" y2="0"/>',
+ ARo:'<path d="M2,-15 L9,-25 M5,-25 L9,-25 L9,-21 M10,-13 L17,-23 M13,-23 L17,-23 L17,-19"/>',
+ ARi:'<path d="M-16,-28 L-8,-17 M-11,-17 L-8,-17 L-8,-20 M-4,-30 L4,-19 M1,-19 L4,-19 L4,-22"/>',
+ POT:'<path d="M-16,14 L14,-14 M8,-14 L14,-14 L14,-8"/>',
+ L:'<line x1="-30" y1="0" x2="-14" y2="0"/><circle r="14"/><path d="M-10,-10 L10,10 M10,-10 L-10,10"/><line x1="14" y1="0" x2="30" y2="0"/>',
+ M:'<line x1="-30" y1="0" x2="-15" y2="0"/><circle r="15"/><line x1="15" y1="0" x2="30" y2="0"/>',
+ AC:'<line x1="-30" y1="0" x2="-16" y2="0"/><circle r="16"/><path d="M-9,0 C-6,-9 -3,-9 0,0 S6,9 9,0"/><line x1="16" y1="0" x2="30" y2="0"/>',
+ SWo:'<line x1="-30" y1="0" x2="-14" y2="0"/><circle cx="-14" cy="0" r="3" class="fillc"/><line x1="-14" y1="0" x2="12" y2="-14"/><circle cx="14" cy="0" r="3" class="fillc"/><line x1="14" y1="0" x2="30" y2="0"/>',
+ G:'<line x1="0" y1="0" x2="0" y2="8"/><line x1="-14" y1="8" x2="14" y2="8"/><line x1="-9" y1="14" x2="9" y2="14"/><line x1="-4" y1="20" x2="4" y2="20"/>'
+};
+const cp=(id,x,y,a,inner,cls='')=>`<g id="${id}" class="cp ${cls}" transform="${at(x,y,a)}">${inner}</g>`;
+const w=(pts,id='',cls='')=>`<polyline class="w ${cls}"${id?` id="${id}"`:''} points="${pts}"/>`;
+const fl=(id,pts)=>`<polyline class="fl" id="${id}" points="${pts}"/>`;
+const dot=(x,y)=>`<circle class="dot" cx="${x}" cy="${y}" r="4.5"/>`;
+const term=(x,y)=>`<circle class="term" cx="${x}" cy="${y}" r="6"/>`;
+const svs=s=>{let o='';String(s).split(/\b([VIRCPQ]_[A-Za-z0-9]+)/).forEach((t,i)=>{o+=i%2?`${t[0]}<tspan dy="4" font-size="72%">${t.slice(2)}</tspan>`:i&&t?`<tspan dy="-4">${esc(t).replace(/^ /,'\u00a0')}</tspan>`:esc(t)});return o};
+const tx=(x,y,s,c='lab',id='',a='middle')=>`<text x="${x}" y="${y}" class="${c}"${id?` id="${id}"`:''} text-anchor="${a}">${svs(s)}</text>`;
+const gnd=(x,y,id='')=>`<g class="cp"${id?` id="${id}"`:''} transform="${at(x,y)}">${S.G}</g>`;
+const rail=(x,y,lab,id='')=>`<g class="cp"${id?` id="${id}"`:''}><line x1="${x-16}" y1="${y}" x2="${x+16}" y2="${y}"/></g>${tx(x,y-9,lab,'labz')}`;
+const MOS=(id,x,y,p)=>`<g id="${id}" class="cp"><line x1="${x-30}" y1="${y}" x2="${p?x-9:x}" y2="${y}"/>${p?`<circle cx="${x-4.5}" cy="${y}" r="4.5"/>`:''}<line x1="${x}" y1="${y-20}" x2="${x}" y2="${y+20}"/><line id="${id}ch" class="chan" x1="${x+8}" y1="${y-22}" x2="${x+8}" y2="${y+22}"/><polyline points="${x+8},${y-16} ${x+30},${y-16} ${x+30},${y-40}"/><polyline points="${x+8},${y+16} ${x+30},${y+16} ${x+30},${y+40}"/>${p?`<polygon class="fillc" points="${x+24},${y-21} ${x+24},${y-11} ${x+14},${y-16}"/>`:`<polygon class="fillc" points="${x+16},${y+11} ${x+16},${y+21} ${x+26},${y+16}"/>`}</g>`;
+const glow=(id,x,y,r=26)=>`<circle id="${id}" cx="${x}" cy="${y}" r="${r}" fill="#f7e463" opacity="0"/>`;
+const el=id=>document.getElementById(id);
+const setT=(id,s)=>{const e=el(id);if(e&&e._s!==s){e._s=s;e.innerHTML=svs(s)}};
+function flow(id,I,ref){const e=el(id);if(!e)return;if(!(I>1e-9)){e.style.opacity=0;return}e.style.opacity=1;e.style.animationDuration=Math.max(.15,Math.min(4,.7*ref/I)).toFixed(2)+'s'}
+const rd=a=>{$('#read').innerHTML=a.map(([l,v,c])=>`<div class="rd ${c||''}"><span>${sub(l)}</span><b>${esc(v)}</b></div>`).join('')};
+
+/* ---------- chart ---------- */
+function chart(o){
+ const sv=$('#ch');sv.removeAttribute('hidden');const W=sv.clientWidth||360,H=Math.max(170,Math.min(240,W*.55)),L=44,R=12,T=14,B=34;
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.style.height=H+'px';
+ const X=x=>L+(W-L-R)*(x-o.x0)/(o.x1-o.x0),Y=y=>T+(H-T-B)*(1-(y-o.y0)/(o.y1-o.y0));
+ let s=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#26336b"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#26336b"/>`;
+ (o.yt||[]).forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c2758"/><text x="${L-6}" y="${Y(v)+4}" fill="#a9b4d6" font-size="12" text-anchor="end">${v}</text>`});
+ (o.hl||[]).forEach(h=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.c||'#e8452c'}" stroke-dasharray="5 5"/><text x="${W-R-4}" y="${Y(h.y)+(h.b?15:-5)}" fill="${h.c||'#ff9a86'}" font-size="12" text-anchor="end" font-family="Noto Sans TC,sans-serif">${svs(h.t)}</text>`});
+ (o.vl||[]).forEach(h=>{s+=`<line y1="${T}" y2="${H-B}" x1="${X(h.x)}" x2="${X(h.x)}" stroke="${h.c||'#a9b4d6'}" stroke-dasharray="3 5"/><text x="${X(h.x)+4}" y="${T+12}" fill="${h.c||'#a9b4d6'}" font-size="12" font-family="Noto Sans TC,sans-serif">${h.t}</text>`});
+ (o.ser||[]).forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="${se.w||2.5}"${se.d?' stroke-dasharray="5 4"':''} points="${se.p.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}"/>`});
+ if(o.pt)s+=`<circle cx="${X(o.pt[0])}" cy="${Y(o.pt[1])}" r="6.5" fill="#f7e463" stroke="#0b1433" stroke-width="2"/>`;
+ s+=`<text x="${(L+W-R)/2}" y="${H-6}" fill="#a9b4d6" font-size="13" text-anchor="middle" font-family="Noto Sans TC,sans-serif">${svs(o.xl)}</text><text x="12" y="${T+4}" fill="#a9b4d6" font-size="13" transform="rotate(-90 12 ${T+4})" text-anchor="end" font-family="Noto Sans TC,sans-serif">${svs(o.yl)}</text>`;
+ sv.innerHTML=s;
+}
+
+/* ---------- modules ---------- */
+const MODS=[];
+
+/* 1 symbols */
+const SYMS=[
+ {k:'B',zh:'電池',py:'diànchí',de:'Batterie',ex:'手機、遙控器',exde:'Handy, Fernbedienung'},
+ {k:'R',zh:'電阻',py:'diànzǔ',de:'Widerstand',ex:'電熱絲、限流',exde:'Heizdraht, Strombegrenzung'},
+ {k:'POT',zh:'可變電阻',py:'kěbiàn diànzǔ',de:'Potentiometer',ex:'音量旋鈕',exde:'Lautstärkeregler'},
+ {k:'LDR',zh:'光敏電阻',py:'guāngmǐn diànzǔ',de:'Fotowiderstand',ex:'自動路燈',exde:'automatische Straßenlampe'},
+ {k:'C',zh:'電容器',py:'diànróngqì',de:'Kondensator',ex:'相機閃光燈',exde:'Kamerablitz'},
+ {k:'D',zh:'二極體',py:'èrjítǐ',de:'Diode',ex:'充電器整流',exde:'Gleichrichter im Ladegerät'},
+ {k:'LED',zh:'發光二極體',py:'fāguāng èrjítǐ',de:'Leuchtdiode (LED)',ex:'指示燈、燈條',exde:'Kontrollleuchte, LED-Streifen'},
+ {k:'L',zh:'燈泡',py:'dēngpào',de:'Glühlampe',ex:'手電筒',exde:'Taschenlampe'},
+ {k:'M',zh:'馬達',py:'mǎdá',de:'Motor',ex:'電風扇',exde:'Ventilator'},
+ {k:'SW',zh:'開關',py:'kāiguān',de:'Schalter',ex:'電燈開關',exde:'Lichtschalter'},
+ {k:'AC',zh:'交流電源',py:'jiāoliú diànyuán',de:'Wechselspannungsquelle',ex:'牆上插座 110 V',exde:'Steckdose (Taiwan: 110 V)'},
+ {k:'G',zh:'接地',py:'jiēdì',de:'Masse (0 V)',ex:'電路的 0 V 參考點',exde:'Bezugspunkt 0 V'},
+ {k:'N',zh:'NMOS 電晶體',py:'NMOS diànjīngtǐ',de:'n-Kanal-MOSFET',ex:'電源開關、晶片',exde:'Leistungsschalter, Chips'},
+ {k:'P',zh:'PMOS 電晶體',py:'PMOS diànjīngtǐ',de:'p-Kanal-MOSFET',ex:'CMOS 邏輯閘',exde:'CMOS-Logikgatter'},
+ {k:'DOT',zh:'接點',py:'jiēdiǎn',de:'Knoten (verbunden)',ex:'有圓點＝導線相連',exde:'Punkt = Leitungen verbunden'}
+];
+const symSVG=k=>{const c=(i,a='')=>`<g class="cp">${i}</g>`;
+ const m={B:c(S.B),R:c(S.R),POT:c(S.R+S.POT),LDR:c(S.R+S.ARi),C:c(S.C),D:c(S.D),LED:c(S.D+S.ARo),L:c(S.L),M:c(S.M)+'<text x="0" y="6" text-anchor="middle" class="pol">M</text>',SW:c(S.SWo),AC:c(S.AC),G:`<g class="cp" transform="translate(0 -12)">${S.G}<line x1="0" y1="-18" x2="0" y2="0"/></g>`,N:MOS('x',-8,0),P:MOS('x',-8,0,true),DOT:'<g class="cp"><line x1="-30" y1="0" x2="30" y2="0"/><line x1="0" y1="-30" x2="0" y2="30"/></g><circle r="5" class="dot"/>'};
+ return `<svg viewBox="-45 -45 90 90" aria-hidden="true">${m[k]}</svg>`};
+MODS.push({id:'symbols',t:'認識電路符號',de:'Schaltzeichen kennenlernen',goal:'電路圖是工程師的語言。先認識最常見的十五個符號，後面每一課都會用到。',goalde:'Schaltpläne sind die Sprache der Ingenieure. Zuerst die 15 häufigsten Zeichen – sie kommen in allen weiteren Lektionen vor.',custom:true,
+ vocab:[['電路圖','diànlùtú','Schaltplan'],['符號','fúhào','Symbol'],['導線','dǎoxiàn','Leitung'],['元件','yuánjiàn','Bauteil'],['正極','zhèngjí','Pluspol'],['負極','fùjí','Minuspol']],
+ quiz:[{q:'兩條導線交叉的地方有一個實心圓點，代表什麼？',o:['兩條導線相連','兩條導線沒有相連','那裡有一個電容器','那裡接地'],a:0,ex:'有圓點才是相連；沒有圓點的交叉通常表示沒有連接。'}]});
+
+/* 2 Ohm */
+MODS.push({id:'ohm',t:'電壓、電流、電阻：歐姆定律',de:'Spannung, Strom, Widerstand: das ohmsche Gesetz',goal:'最簡單的電路：一個電池加一個電阻。看懂它，就看懂了所有電路的基本規則 V = I · R。',goalde:'Der einfachste Stromkreis: Batterie plus Widerstand. Wer ihn versteht, kennt die Grundregel V = I · R.',
+ ctl:[{k:'V',type:'range',lab:'電池電壓 V',min:0,max:12,step:.5,v:9,f:fV},{k:'R',type:'range',log:1,lab:'電阻 R',min:100,max:10000,v:1000,f:fR}],
+ svg:()=>w('80,120 80,60 230,60')+w('290,60 440,60 440,240 80,240 80,180')+fl('f','80,120 80,60 440,60 440,240 80,240 80,180')+cp('bat',80,150,90,S.B)+cp('res',260,60,0,S.R)+tx(100,128,'+','pol')+tx(100,184,'−','pol')+tx(48,155,'','val','tV','end')+tx(260,38,'','val','tR')+tx(260,96,'電阻 R','lab')+tx(40,215,'電池','lab')+`<polygon id="arr" points="432,140 448,140 440,156" fill="#4fc1c6"/>`+tx(260,155,'','big','tI')+tx(260,182,'','lab','tP'),
+ upd(st){const I=st.R?st.V/st.R:0,P=st.V*I;setT('tV',st.V.toFixed(1)+' V');setT('tR','R = '+fR(st.R));setT('tI','I = '+fI(I));setT('tP','P = '+fP(P));flow('f',I,.009);el('arr').style.opacity=I>0?1:.2;rd([['電流 I = V / R',fI(I)],['功率 P = V · I',fP(P)],['電阻發熱',P>.25?'很燙！':'還好',P>.25?'warn':'']])},
+ steps:[
+  {ids:['bat'],zh:'這是電池，也就是電源。長的那一條是正極（+），短而粗的是負極（−）。電池提供電壓 V，像一台把水往上推的幫浦。',de:'Die Batterie ist die Spannungsquelle. Langer Strich = Pluspol, kurzer dicker Strich = Minuspol. Sie liefert die Spannung V – wie eine Pumpe, die Wasser hochdrückt.'},
+  {ids:['res'],zh:'鋸齒形的線是電阻 R。它會限制電流，像水管裡變細的一段。',de:'Die Zickzacklinie ist der Widerstand R. Er begrenzt den Strom – wie eine Engstelle im Rohr.'},
+  {ids:['f','arr'],zh:'電流 I 從正極出發，經過電阻，再回到負極。這個方向叫做「傳統電流方向」；其實電子是往反方向移動的。',de:'Der Strom I fließt vom Pluspol durch den Widerstand zurück zum Minuspol („technische Stromrichtung“); die Elektronen bewegen sich eigentlich umgekehrt.'},
+  {ids:['bat','res'],zh:'歐姆定律：V = I · R。電壓越大，電流越大；電阻越大，電流越小。拉動右邊的滑桿試試看。',de:'Ohmsches Gesetz: V = I · R. Mehr Spannung → mehr Strom; mehr Widerstand → weniger Strom. Probier die Regler aus.'},
+  {ids:['res'],zh:'電阻會把電能變成熱，功率是 P = V · I。這就是電熱器的原理。',de:'Der Widerstand wandelt elektrische Energie in Wärme um: P = V · I – das Prinzip jeder Heizung.'}],
+ app:{t:'吹風機和電熱水壺',tde:'Föhn und Wasserkocher',zh:'台灣家用電是 110 V、60 Hz。一台 1000 W 的吹風機，電熱絲的電阻大約是 R = V² / P = 110² / 1000 ≈ 12 Ω，電流大約 9 A。所以大功率電器不要全部插在同一條延長線上！',de:'In Taiwan hat das Netz 110 V / 60 Hz. Ein 1000-W-Föhn hat einen Heizdraht mit etwa 12 Ω und zieht rund 9 A – deshalb nicht alle starken Geräte an eine Steckdosenleiste.'},
+ vocab:[['電壓','diànyā','Spannung'],['電流','diànliú','Strom'],['電阻','diànzǔ','Widerstand'],['歐姆定律','Ōumǔ dìnglǜ','ohmsches Gesetz'],['功率','gōnglǜ','Leistung'],['電源','diànyuán','Spannungsquelle']],
+ quiz:[{q:'電壓不變，把電阻變成兩倍，電流會怎樣？',o:['變成一半','變成兩倍','不變','變成零'],a:0,ex:'I = V / R，R 變兩倍，I 就變一半。'},{q:'電池符號裡，哪一條代表正極？',o:['比較長的那一條','比較短、比較粗的那一條','兩條都是','看顏色決定'],a:0,ex:'長的是正極，短而粗的是負極。'}]});
+
+/* 3 LED */
+MODS.push({id:'led',t:'發光二極體與限流電阻',de:'Leuchtdiode und Vorwiderstand',goal:'LED 只讓電流往一個方向流，而且一定要串一個電阻，不然會燒掉。',goalde:'Eine LED lässt Strom nur in eine Richtung durch und braucht immer einen Vorwiderstand – sonst brennt sie durch.',
+ ctl:[{k:'R',type:'range',log:1,lab:'限流電阻 R',min:22,max:2200,v:150,f:fR},{k:'col',type:'seg',lab:'LED 顏色',opts:[['r','紅色（約 2.0 V）'],['b','藍色（約 3.0 V）']],v:'r'},{k:'rev',type:'seg',lab:'方向',opts:[['0','正接'],['1','反接']],v:'0'}],
+ svg:()=>w('80,120 80,60 170,60')+w('230,60 310,60')+w('370,60 440,60 440,240 80,240 80,180')+fl('f','80,120 80,60 440,60 440,240 80,240 80,180')+glow('gl',340,60,30)+cp('bat',80,150,90,S.B)+cp('res',200,60,0,S.R)+cp('led',340,60,0,S.D+S.ARo)+tx(100,128,'+','pol')+tx(48,155,'5 V','val','','end')+tx(40,215,'USB 電源','lab')+tx(200,38,'','val','tR')+tx(200,96,'','lab','tVR')+tx(312,100,'','lab','tA')+tx(372,100,'','lab','tK')+tx(260,160,'','big','tI')+tx(260,196,'','labz','tW'),
+ upd(st){const vf=st.col==='b'?3:2,rev=st.rev==='1',I=rev?0:Math.max(0,(5-vf)/st.R);
+  el('led').setAttribute('transform',at(340,60,rev?180:0));setT('tA',rev?'陰極 −':'陽極 +');setT('tK',rev?'陽極 +':'陰極 −');
+  setT('tR','R = '+fR(st.R));setT('tVR','V_R = '+fV(I*st.R));setT('tI','I = '+fI(I));
+  const hot=I>.03,g=el('gl');g.setAttribute('fill',st.col==='b'?'#4f8cff':'#ff5a4e');g.setAttribute('opacity',(Math.min(1,I/.02)*.6).toFixed(2));
+  setT('tW',rev?'反接：二極體不導通，LED 不亮':hot?'電流太大！LED 會燒壞':'');el('tW').style.fill=hot?'#ff9a86':'#a9b4d6';
+  flow('f',I,.015);rd([['LED 電流',fI(I),hot?'warn':I>.005?'good':''],['電阻上的電壓',fV(I*st.R)],['LED 順向電壓 V_F',rev?'—':vf.toFixed(1)+' V']])},
+ steps:[
+  {ids:['led'],zh:'這是發光二極體（LED）。三角形指向電流可以流的方向，前面那一條短線是陰極（−）。旁邊兩個小箭頭表示它會發光。',de:'Das ist eine LED. Das Dreieck zeigt in die Richtung, in die Strom fließen kann; der Strich davor ist die Kathode (−). Die zwei Pfeile bedeuten: sie leuchtet.'},
+  {ids:['led'],zh:'LED 導通的時候，兩端大約固定有一個「順向電壓」V_F：紅色大約 2 V，藍色大約 3 V。',de:'Wenn die LED leitet, fällt an ihr etwa eine feste „Flussspannung“ V_F ab: rot ca. 2 V, blau ca. 3 V.'},
+  {ids:['res'],set:{rev:'0'},zh:'剩下的電壓都落在電阻上，所以電流是 I = (5 V − V_F) / R。電阻就是用來限制電流的。',de:'Der Rest der Spannung liegt am Widerstand, also I = (5 V − V_F) / R. Der Widerstand begrenzt den Strom.'},
+  {ids:['res','tW'],zh:'把電阻調得很小試試看：電流超過大約 30 mA，一般小 LED 就會燒壞。',de:'Mach den Widerstand sehr klein: über etwa 30 mA brennt eine normale kleine LED durch.'},
+  {ids:['led'],set:{rev:'1'},zh:'把 LED 反接：二極體不導通，電流是零，LED 不亮。這就是二極體「單向導電」的特性。',de:'Dreh die LED um: Die Diode sperrt, kein Strom, kein Licht – Dioden leiten nur in eine Richtung.'}],
+ app:{t:'USB 小夜燈、電源指示燈',tde:'USB-Nachtlicht, Betriebsanzeige',zh:'USB 是 5 V。用紅色 LED（2 V），想要 10 mA：R = (5 − 2) / 0.01 = 300 Ω，實際上常用 330 Ω。每個電器上的小指示燈都是這樣設計的。',de:'USB liefert 5 V. Rote LED (2 V), gewünscht 10 mA: R = 3 V / 0,01 A = 300 Ω, in der Praxis 330 Ω. So ist jede kleine Kontrollleuchte aufgebaut.'},
+ vocab:[['發光二極體','fāguāng èrjítǐ','Leuchtdiode'],['陽極','yángjí','Anode'],['陰極','yīnjí','Kathode'],['順向電壓','shùnxiàng diànyā','Flussspannung'],['限流電阻','xiànliú diànzǔ','Vorwiderstand'],['導通','dǎotōng','leiten'],['燒壞','shāohuài','durchbrennen']],
+ quiz:[{q:'5 V 電源，藍色 LED（3 V），要 10 mA，需要多大的電阻？',o:['200 Ω','500 Ω','300 Ω','50 Ω'],a:0,ex:'R = (5 − 3) / 0.01 = 200 Ω。'}]});
+
+/* 4 series / parallel */
+MODS.push({id:'series',t:'串聯與並聯',de:'Reihen- und Parallelschaltung',goal:'同樣兩顆燈泡，接法不同，結果完全不一樣。學會分辨電路裡有幾條路徑。',goalde:'Dieselben zwei Lampen, anders verschaltet – völlig anderes Ergebnis. Lerne zu erkennen, wie viele Strompfade es gibt.',
+ ctl:[{k:'mode',type:'seg',lab:'接法',opts:[['s','串聯'],['p','並聯']],v:'s'},{k:'brk',type:'seg',lab:'燈泡 1',opts:[['0','正常'],['1','燒斷了']],v:'0'}],
+ key:st=>st.mode,
+ svg:st=>st.mode==='s'?
+  w('60,120 60,60 170,60')+w('230,60 300,60')+w('360,60 460,60 460,240 60,240 60,180')+fl('f1','60,120 60,60 460,60 460,240 60,240 60,180')+glow('g1',200,60)+glow('g2',330,60)+cp('l1',200,60,0,S.L)+cp('l2',330,60,0,S.L)+cp('bat',60,150,90,S.B)+tx(80,128,'+','pol')+tx(30,155,'6 V','val','','end')+tx(200,100,'燈泡 1','lab')+tx(330,100,'燈泡 2','lab')+tx(260,170,'只有一條路徑','labz')+tx(260,200,'','big','tI')
+  :w('60,120 60,60 330,60')+w('60,180 60,240 330,240')+w('200,60 200,120')+w('200,180 200,240')+w('330,60 330,120')+w('330,180 330,240')+fl('f1','60,120 60,60 200,60 200,240 60,240 60,180')+fl('f2','60,120 60,60 330,60 330,240 60,240 60,180')+glow('g1',200,150)+glow('g2',330,150)+cp('l1',200,150,90,S.L)+cp('l2',330,150,90,S.L)+cp('bat',60,150,90,S.B)+dot(200,60)+dot(200,240)+tx(80,128,'+','pol')+tx(30,155,'6 V','val','','end')+tx(240,155,'燈泡 1','lab','','start')+tx(370,155,'燈泡 2','lab','','start')+tx(265,40,'兩條路徑','labz')+tx(195,280,'','big','tI'),
+ upd(st){const V=6,R=12,b=st.brk==='1';let I1,I2,It;
+  if(st.mode==='s'){It=b?0:V/(2*R);I1=I2=It}else{I1=b?0:V/R;I2=V/R;It=I1+I2}
+  const br=i=>Math.min(1,(i*i*R)/(V*V/R));el('g1').setAttribute('opacity',(br(I1)*.85).toFixed(2));el('g2').setAttribute('opacity',(br(I2)*.85).toFixed(2));
+  el('l1').style.strokeDasharray=b?'4 5':'';el('l1').style.stroke=b?'#ff9a86':'';
+  setT('tI','I = '+fI(It));
+  if(st.mode==='s')flow('f1',It,.25);else{flow('f1',I1,.5);flow('f2',I2,.5)}
+  rd([['總電流',fI(It)],['燈泡 1 亮度',Math.round(br(I1)*100)+' %'],['燈泡 2 亮度',Math.round(br(I2)*100)+' %',I2>0?'good':'warn']])},
+ steps:[
+  {ids:['l1','l2'],zh:'圓圈裡有一個叉叉，是燈泡的符號。兩顆燈泡一模一樣，每顆都是 6 V 的燈泡。',de:'Kreis mit Kreuz = Glühlampe. Beide Lampen sind gleich (6-V-Lampen).'},
+  {ids:['f1'],set:{mode:'s',brk:'0'},zh:'串聯：電流只有一條路，先經過燈泡 1，再經過燈泡 2。電池的 6 V 被兩顆燈泡平分，每顆只有 3 V，所以比較暗。',de:'Reihe: nur ein Pfad, erst Lampe 1, dann Lampe 2. Die 6 V teilen sich auf, jede Lampe bekommt 3 V – sie leuchten schwächer.'},
+  {ids:['l1'],set:{mode:'s',brk:'1'},zh:'把燈泡 1 設成「燒斷了」：串聯的時候，唯一的路斷了，兩顆都不亮。',de:'Lass Lampe 1 durchbrennen: In Reihe ist der einzige Pfad unterbrochen – beide gehen aus.'},
+  {ids:['bat'],set:{mode:'p',brk:'0'},zh:'換成並聯：每顆燈泡都直接接在電池兩端，都有完整的 6 V。圖上的實心圓點表示導線在那裡相連。',de:'Parallel: Jede Lampe liegt direkt an der Batterie und bekommt die vollen 6 V. Die Punkte im Plan bedeuten: hier sind Leitungen verbunden.'},
+  {ids:['l2'],set:{mode:'p',brk:'1'},zh:'並聯的時候燈泡 1 燒斷，燈泡 2 還是亮的，因為它有自己的路徑。不過總電流變成兩倍，電池用得比較快。',de:'Parallel leuchtet Lampe 2 weiter, wenn Lampe 1 durchbrennt – sie hat ihren eigenen Pfad. Dafür ist der Gesamtstrom doppelt so hoch.'}],
+ app:{t:'聖誕燈串和家裡的插座',tde:'Lichterkette und Hausinstallation',zh:'舊式的聖誕燈串是串聯的，一顆壞掉整串都不亮。家裡所有插座和電燈都是並聯在 110 V 上，所以關掉一盞燈，其他電器照樣能用。',de:'Alte Lichterketten waren in Reihe geschaltet – eine kaputte Birne, alles dunkel. Im Haus hängt alles parallel am Netz, darum laufen die anderen Geräte weiter, wenn eine Lampe aus ist.'},
+ vocab:[['串聯','chuànlián','Reihenschaltung'],['並聯','bìnglián','Parallelschaltung'],['燈泡','dēngpào','Glühlampe'],['路徑','lùjìng','Pfad'],['燒斷','shāoduàn','durchbrennen (Faden)'],['亮度','liàngdù','Helligkeit']],
+ quiz:[{q:'家裡的插座為什麼用並聯？',o:['每個電器都能拿到完整的 110 V，而且互不影響','這樣電流比較小','這樣比較省電線','串聯太危險，法律禁止'],a:0,ex:'並聯的每條支路都有完整的電壓，一個電器關掉不影響其他電器。'}]});
+
+/* 5 divider */
+MODS.push({id:'divider',t:'分壓器',de:'Spannungsteiler',goal:'兩個電阻串起來，中間的節點會得到一部分的電壓。感測器電路幾乎都從這裡開始。',goalde:'Zwei Widerstände in Reihe – am Mittelpunkt liegt ein Teil der Spannung. Fast jede Sensorschaltung beginnt hier.',
+ ctl:[{k:'mode',type:'seg',lab:'下面的電阻 R2',opts:[['f','固定電阻'],['l','光敏電阻']],v:'f'},{k:'R1',type:'range',log:1,lab:'R1',min:1000,max:50000,v:10000,f:fR},{k:'R2',type:'range',log:1,lab:'R2',min:1000,max:50000,v:10000,f:fR,show:st=>st.mode==='f'},{k:'lux',type:'range',lab:'光線強度',min:0,max:100,step:1,v:70,f:v=>v<25?'天黑 '+v+' %':v>70?'白天 '+v+' %':v+' %',show:st=>st.mode==='l'}],
+ svg:()=>w('60,120 60,40 260,40 260,70')+w('260,130 260,170')+w('260,230 260,260 60,260 60,180')+w('260,150 390,150')+fl('f','60,120 60,40 260,40 260,260 60,260 60,180')+cp('bat',60,150,90,S.B)+cp('r1',260,100,90,S.R)+cp('r2',260,200,90,S.R)+`<g id="ldr" class="cp" transform="${at(260,200)}"><path d="M-34,-14 L-22,-6 M-25,-6 L-22,-6 L-22,-9 M-34,2 L-22,10 M-25,10 L-22,10 L-22,7"/></g>`+dot(260,150)+term(396,150)+gnd(160,260)+tx(80,128,'+','pol')+tx(30,155,'5 V','val','','end')+tx(282,104,'R1','labz','','start')+tx(282,204,'','labz','r2l','start')+tx(282,124,'','val','tR1','start')+tx(282,224,'','val','tR2','start')+tx(396,135,'V_out','labz')+tx(396,182,'','big','tO')+`<rect x="450" y="50" width="34" height="210" rx="6" fill="none" stroke="#26336b" stroke-width="2"/><rect id="mb" x="454" y="256" width="26" height="0" rx="4" fill="#f7e463"/>`+tx(467,40,'輸出','lab')+glow('lamp',467,285,16)+tx(467,290,'','lab','tL'),
+ upd(st){const R2=st.mode==='l'?1000*Math.pow(50,(100-st.lux)/100):st.R2,Vo=5*R2/(st.R1+R2),I=5/(st.R1+R2);
+  el('ldr').style.display=st.mode==='l'?'':'none';setT('r2l',st.mode==='l'?'R2（光敏）':'R2');
+  setT('tR1',fR(st.R1));setT('tR2',fR(R2));setT('tO',fV(Vo));
+  const h=202*Vo/5;el('mb').setAttribute('y',(256-h).toFixed(1));el('mb').setAttribute('height',h.toFixed(1));
+  const on=st.mode==='l'&&Vo>2.5;el('lamp').setAttribute('opacity',on?.9:0);setT('tL',st.mode==='l'?(on?'路燈開':'路燈關'):'');
+  flow('f',I,.00025);rd([['V_out = V · R2 / (R1 + R2)',fV(Vo)],['電流',fI(I)],...(st.mode==='l'?[['路燈（門檻 2.5 V）',on?'開':'關',on?'good':'']]:[])])},
+ steps:[
+  {ids:['r1','r2'],zh:'R1 和 R2 串聯在 5 V 和地之間，同一個電流流過兩個電阻。',de:'R1 und R2 liegen in Reihe zwischen 5 V und Masse; durch beide fließt derselbe Strom.'},
+  {ids:['r2'],zh:'中間有圓點的地方就是輸出節點 V_out。它的電壓是 V · R2 / (R1 + R2)：R2 佔的比例越大，V_out 越高。',de:'Der Punkt in der Mitte ist der Ausgang V_out: V · R2 / (R1 + R2). Je größer der Anteil von R2, desto höher V_out.'},
+  {ids:['r1','r2'],set:{mode:'f',R1:10000,R2:10000},zh:'R1 = R2 的時候，V_out 剛好是一半，2.5 V。拉動滑桿確認看看。',de:'Bei R1 = R2 ist V_out genau die Hälfte, 2,5 V. Prüf es mit den Reglern.'},
+  {ids:['r2','ldr'],set:{mode:'l',lux:15},zh:'把 R2 換成光敏電阻：光線越暗，電阻越大，V_out 就越高。超過 2.5 V 就把路燈打開。',de:'Ersetze R2 durch einen Fotowiderstand: Je dunkler, desto größer sein Widerstand und desto höher V_out. Ab 2,5 V geht die Lampe an.'}],
+ app:{t:'自動路燈和音量旋鈕',tde:'Dämmerungsschalter und Lautstärkeknopf',zh:'路燈和小夜燈裡就是一個光敏電阻分壓器，後面接一個比較器。音量旋鈕是可變電阻：轉動它就是改變 R1 和 R2 的比例。很多感測器（溫度、壓力）也用同樣的電路，把電阻的變化轉成電壓。',de:'Dämmerungsschalter: Fotowiderstand im Spannungsteiler plus Komparator. Ein Lautstärkeknopf ist ein Potentiometer – Drehen verschiebt das Verhältnis R1 : R2. Viele Sensoren (Temperatur, Druck) wandeln so Widerstand in Spannung um.'},
+ vocab:[['分壓器','fēnyāqì','Spannungsteiler'],['節點','jiédiǎn','Knoten'],['輸出','shūchū','Ausgang'],['光敏電阻','guāngmǐn diànzǔ','Fotowiderstand'],['比例','bǐlì','Verhältnis'],['感測器','gǎncèqì','Sensor']],
+ quiz:[{q:'5 V，R1 = 10 kΩ，R2 = 40 kΩ，V_out 是多少？',o:['4 V','1 V','2.5 V','5 V'],a:0,ex:'5 × 40 / (10 + 40) = 4 V。'}]});
+
+/* 6 RC */
+MODS.push({id:'rc',t:'電容器的充電與放電',de:'Kondensator laden und entladen',goal:'電容器像一個小水桶，可以存電荷。充電和放電都需要時間，時間常數是 τ = R · C。',goalde:'Ein Kondensator ist wie ein kleiner Eimer für Ladung. Laden und Entladen brauchen Zeit – die Zeitkonstante ist τ = R · C.',
+ init:{m:'chg',t:0,v0:0},
+ ctl:[{type:'btns',b:[['chg','充電'],['dis','放電']]},{k:'R',type:'range',log:1,lab:'電阻 R',min:1000,max:100000,v:10000,f:fR},{k:'C',type:'range',log:1,lab:'電容 C',min:1e-6,max:470e-6,v:100e-6,f:fC}],
+ act(st,a){st.v0=vc(st);st.m=a;st.t=0},
+ svg:()=>w('60,120 60,50 150,50')+w('150,110 150,250')+w('200,80 230,80')+w('290,80 380,80 380,120')+w('380,180 380,250 60,250 60,180')+fl('fc','60,120 60,50 150,50 200,80 380,80 380,250 60,250 60,180')+fl('fd','380,120 380,80 200,80 150,110 150,250 380,250 380,180')+`<line id="lev" class="cp" x1="200" y1="80" x2="150" y2="50"/>`+dot(150,50)+dot(150,110)+dot(200,80)+dot(150,250)+cp('bat',60,150,90,S.B)+cp('res',260,80,0,S.R)+cp('cap',380,150,90,S.C)+tx(80,128,'+','pol')+tx(30,155,'5 V','val','','end')+tx(128,46,'A','lab','','end')+tx(128,116,'B','lab','','end')+tx(200,118,'開關','lab')+tx(260,60,'','val','tR')+tx(410,120,'','val','tC','start')+`<rect x="412" y="134" width="16" height="72" rx="3" fill="none" stroke="#26336b" stroke-width="2"/><rect id="cb" x="414" y="204" width="12" height="0" rx="2" fill="#4fc1c6"/>`+tx(440,176,'','big','tV','start'),
+ upd(st){const tau=st.R*st.C,V=vc(st),I=st.m==='chg'?(5-V)/st.R:V/st.R;
+  el('lev').setAttribute('y2',st.m==='chg'?50:110);setT('tR','R = '+fR(st.R));setT('tC','C = '+fC(st.C));setT('tV',fV(V));
+  const h=68*V/5;el('cb').setAttribute('y',(204-h).toFixed(1));el('cb').setAttribute('height',h.toFixed(1));
+  flow('fc',st.m==='chg'?I:0,5/st.R);flow('fd',st.m==='dis'?I:0,5/st.R);
+  rd([['時間常數 τ = R · C',fT(tau)],['已經過',(st.t/tau).toFixed(1)+' τ'],['電流',fI(I)]]);
+  const pts=[];for(let i=0;i<=60;i++){const x=5*i/60;pts.push([x,st.m==='chg'?5-(5-st.v0)*Math.exp(-x):st.v0*Math.exp(-x)])}
+  chart({x0:0,x1:5,y0:0,y1:5.2,yt:[0,1,2,3,4,5],xl:'時間（以 τ 為單位）',yl:'V_C [V]',ser:[{c:'#4fc1c6',p:pts}],vl:[{x:1,t:'1 τ'}],hl:[{y:5*.632,t:'63 %',c:'#a9b4d6'}],pt:[Math.min(5,st.t/tau),V]})},
+ tick(st,dt){const tau=st.R*st.C;if(st.t>6*tau)return false;st.t+=dt*(5*tau/4);return true},
+ steps:[
+  {ids:['cap'],zh:'兩條平行的粗線是電容器。中間是絕緣的介電質，電流不能直接穿過去，電荷只能堆在兩片極板上。',de:'Zwei parallele Striche = Kondensator. Dazwischen ist ein isolierendes Dielektrikum; Ladung sammelt sich auf den Platten.'},
+  {ids:['lev'],zh:'這個開關有兩個位置：A 接到電池（充電），B 接到地（放電）。',de:'Der Schalter hat zwei Stellungen: A an die Batterie (laden), B an Masse (entladen).'},
+  {ids:['fc','res'],zh:'按「充電」：一開始電流最大，電容器的電壓 V_C 越來越高，電流就越來越小。經過一個 τ，大約充到 63 %；經過 5 τ 幾乎充滿。',de:'„Laden“: Zuerst fließt der größte Strom; mit steigendem V_C wird er kleiner. Nach 1 τ sind etwa 63 % erreicht, nach 5 τ ist er fast voll.'},
+  {ids:['res','cap'],zh:'R 或 C 越大，τ = R · C 越大，充電越慢。試著把 C 調大。',de:'Je größer R oder C, desto größer τ und desto langsamer das Laden. Dreh C hoch.'},
+  {ids:['fd'],zh:'按「放電」：電容器透過電阻放電，電流方向反過來，電壓慢慢掉到零。',de:'„Entladen“: Der Kondensator entlädt sich über den Widerstand, der Strom fließt andersherum, die Spannung sinkt gegen null.'}],
+ app:{t:'相機閃光燈、按鍵去彈跳、DRAM',tde:'Kamerablitz, Tastenentprellung, DRAM',zh:'閃光燈先慢慢把電容器充到幾百伏特，再在一瞬間放電，產生強光。按鍵的訊號用 RC 濾掉抖動。DRAM 每個位元也是一個電容器，只有大約 15 fF，電荷會漏掉——第 10 課會再看到它。',de:'Ein Blitz lädt einen Kondensator langsam auf einige hundert Volt und entlädt ihn schlagartig. RC-Glieder glätten prellende Tasten. Jedes DRAM-Bit ist ein winziger Kondensator (ca. 15 fF), der Ladung verliert – siehe Lektion 10.'},
+ vocab:[['電容器','diànróngqì','Kondensator'],['電容','diànróng','Kapazität'],['充電','chōngdiàn','laden'],['放電','fàngdiàn','entladen'],['時間常數','shíjiān chángshù','Zeitkonstante'],['極板','jíbǎn','Platte'],['介電質','jièdiànzhí','Dielektrikum']],
+ quiz:[{q:'R = 10 kΩ，C = 100 µF，時間常數 τ 是多少？',o:['1 秒','0.1 秒','10 秒','1 毫秒'],a:0,ex:'τ = 10 000 × 0.0001 = 1 s。'}]});
+function vc(st){const tau=st.R*st.C,e=Math.exp(-st.t/tau);return st.m==='chg'?5-(5-st.v0)*e:st.v0*e}
+
+/* 7 rectifier */
+const RECT={};
+function rectWave(st){const N=480,Vp=10,dr=st.mode==='h'?.7:1.4,tau=st.cap==='1'?3:1e-6,dt=2/N,o=[],c=[];let v=0;
+ for(let k=0;k<2;k++)for(let i=0;i<N;i++){const t=i*dt,vin=Vp*Math.sin(2*Math.PI*t),r=st.mode==='h'?Math.max(0,vin-dr):Math.max(0,Math.abs(vin)-dr),d=v*Math.exp(-dt/tau),on=r>0&&r>=d-1e-9;v=on?r:d;if(k){o.push([t,vin,v]);c.push(on)}}
+ return {o,c}}
+MODS.push({id:'rectifier',t:'二極體整流：從交流到直流',de:'Gleichrichtung: von Wechsel- zu Gleichstrom',goal:'插座給的是交流電，手機需要直流電。二極體只讓電流往一個方向流，就能把交流「翻」成直流。',goalde:'Die Steckdose liefert Wechselstrom, das Handy braucht Gleichstrom. Dioden lassen Strom nur in eine Richtung – damit wird Wechsel- zu Gleichspannung.',
+ init:{ph:.12},
+ ctl:[{k:'mode',type:'seg',lab:'電路',opts:[['h','半波整流'],['f','全波（橋式）整流']],v:'h'},{k:'cap',type:'seg',lab:'濾波電容',opts:[['0','沒有'],['1','加上電容']],v:'0'}],
+ key:st=>st.mode,
+ svg:st=>(st.mode==='h'?
+  w('70,120 70,60 170,60')+w('230,60 330,60 330,120')+w('330,180 330,240 70,240 70,180')+`<g id="cw">${w('330,60 420,60 420,120')+w('420,180 420,240 330,240')}</g>`+fl('fp','70,120 70,60 330,60 330,240 70,240 70,180')+cp('d1',200,60,0,S.D)+tx(200,38,'二極體','lab')
+  :w('70,120 70,70 130,70 130,150')+w('70,180 70,260 270,260 270,150 250,150')+w('130,150 190,90 250,150 190,210 130,150')+w('190,90 190,50 330,50 330,120')+w('330,180 330,225 190,225 190,210')+`<g id="cw">${w('330,50 420,50 420,120')+w('420,180 420,225 330,225')}</g>`+fl('fp','70,120 70,70 130,70 130,150 190,90 190,50 330,50 330,225 190,225 190,210 250,150 270,150 270,260 70,260 70,180')+fl('fn','70,180 70,260 270,260 270,150 250,150 190,90 190,50 330,50 330,225 190,225 190,210 130,150 130,70 70,70 70,120')+cp('d1',160,120,-45,S.D)+cp('d2',220,120,-135,S.D)+cp('d3',160,180,-135,S.D)+cp('d4',220,180,-45,S.D)+dot(190,90)+dot(190,210)+dot(130,150)+dot(250,150)+tx(190,150,'橋式','lab'))
+  +cp('ac',70,150,90,S.AC)+cp('rl',330,150,90,S.R)+`<g id="cg">${cp('cap',420,150,90,S.C)+tx(446,155,'C','labz','','start')}</g>`+tx(48,146,'AC','labz','','end')+tx(48,168,'±10 V','lab','','end')+tx(352,155,'負載','lab','','start')+tx(470,290,'','val','tO','end'),
+ upd(st){const W=RECT.w||(RECT.w=rectWave(st)),i=Math.floor(st.ph*W.o.length)%W.o.length,[t,vin,vo]=W.o[i],on=W.c[i];
+  el('cg').style.display=el('cw').style.display=st.cap==='1'?'':'none';
+  const pos=vin>0;['d1','d2','d3','d4'].forEach(d=>{const e=el(d);if(e)e.classList.remove('on')});
+  if(on){if(st.mode==='h')el('d1').classList.add('on');else (pos?['d1','d4']:['d2','d3']).forEach(d=>el(d).classList.add('on'))}
+  const I=on?vo/100:0;flow('fp',(st.mode==='h'||pos)?I:0,.05);flow('fn',st.mode==='f'&&!pos?I:0,.05);
+  setT('tO','輸出 '+fV(vo));
+  const avg=W.o.reduce((a,x)=>a+x[2],0)/W.o.length,mn=Math.min(...W.o.map(x=>x[2])),mx=Math.max(...W.o.map(x=>x[2]));
+  rd([['輸出平均值',fV(avg)],['漣波（最高 − 最低）',fV(mx-mn),mx-mn<2?'good':''],['現在導通的二極體',on?(st.mode==='h'?'D':pos?'左上、右下':'右上、左下'):'都不導通']]);
+  chart({x0:0,x1:2,y0:-10.5,y1:10.5,yt:[-10,-5,0,5,10],xl:'時間（週期）',yl:'電壓 [V]',ser:[{c:'#5d6a99',w:1.5,d:1,p:W.o.map(x=>[x[0],x[1]])},{c:'#f7e463',w:3,p:W.o.map(x=>[x[0],x[2]])}],pt:[t,vo]})},
+ tick(st,dt){st.ph=(st.ph+dt*.25)%1;return true},
+ reset(){RECT.w=null},
+ steps:[
+  {ids:['ac'],zh:'圓圈裡有波浪的是交流電源。它的電壓一下正、一下負，台灣的插座每秒變化 60 次（60 Hz）。這裡用變壓器降壓後的 ±10 V。',de:'Kreis mit Welle = Wechselspannungsquelle; die Spannung wechselt ständig das Vorzeichen, in Taiwan 60-mal pro Sekunde (60 Hz). Hier ±10 V nach dem Trafo.'},
+  {ids:['d1'],set:{mode:'h',cap:'0'},zh:'半波整流：二極體只在正半週導通。負半週的時候它像一個打開的開關，輸出是零。看右邊的波形：只剩下一半。',de:'Einweg: Die Diode leitet nur in der positiven Halbwelle; in der negativen sperrt sie, der Ausgang ist null. Im Diagramm bleibt nur die Hälfte übrig.'},
+  {ids:['rl'],set:{mode:'f',cap:'0'},zh:'換成橋式整流：四顆二極體排成菱形。不管輸入是正還是負，總有兩顆二極體導通，而且流過負載的電流方向永遠一樣。',de:'Brückengleichrichter: vier Dioden als Raute. Egal ob positiv oder negativ – immer leiten zwei Dioden, und der Strom durch die Last fließt stets in dieselbe Richtung.'},
+  {ids:['cap'],set:{mode:'f',cap:'1'},zh:'加上濾波電容：電壓高的時候電容器充電，電壓掉下來的時候它放電補上，輸出就變得比較平，剩下的小起伏叫做漣波。',de:'Mit Glättungskondensator: Er lädt bei hoher Spannung und hilft in den Tälern aus – die Spannung wird glatter; die Restwelligkeit heißt Ripple.'}],
+ app:{t:'手機充電器',tde:'Handy-Ladegerät',zh:'充電器裡第一步就是橋式整流加上一顆大電容，把 110 V 交流變成大約 155 V 的直流（110 × √2）。接著用切換式電源轉成 5 V，再給手機的電池充電。',de:'Im Ladegerät steht ganz vorne ein Brückengleichrichter mit großem Kondensator: aus 110 V Wechselspannung werden etwa 155 V Gleichspannung (110 · √2). Ein Schaltnetzteil macht daraus 5 V für das Handy.'},
+ vocab:[['交流電','jiāoliúdiàn','Wechselstrom'],['直流電','zhíliúdiàn','Gleichstrom'],['整流','zhěngliú','gleichrichten'],['橋式整流','qiáoshì zhěngliú','Brückengleichrichter'],['濾波','lǜbō','glätten, filtern'],['漣波','liánbō','Restwelligkeit (Ripple)'],['負載','fùzài','Last'],['變壓器','biànyāqì','Transformator']],
+ quiz:[{q:'橋式整流的時候，每個半週有幾顆二極體導通？',o:['兩顆','一顆','四顆','都不導通'],a:0,ex:'正半週和負半週各有兩顆二極體串在電流路徑上。'}]});
+
+/* 8 MOSFET switch */
+MODS.push({id:'switch',t:'MOSFET 當開關',de:'Der MOSFET als Schalter',goal:'微控制器的腳位只有 3.3 V、幾毫安，推不動馬達。用一顆 NMOS，小小的閘極電壓就能控制大電流。',goalde:'Ein Mikrocontroller-Pin liefert nur 3,3 V und wenige Milliampere – zu wenig für einen Motor. Ein NMOS schaltet mit kleiner Gate-Spannung große Ströme.',
+ init:{a:0},
+ ctl:[{type:'btns',b:[['lo','GPIO = 0 V'],['hi','GPIO = 3.3 V']]},{k:'vg',type:'range',lab:'閘極電壓 V_GS',min:0,max:5,step:.05,v:0,f:fV}],
+ act(st,a){st.vg=a==='hi'?3.3:0;syncCtl()},
+ svg:()=>rail(300,30,'+12 V')+w('300,30 300,60')+w('300,120 300,130')+w('300,210 300,232')+w('140,170 160,170')+w('220,170 240,170')+fl('f','300,30 300,154 278,154 278,186 300,186 300,232')+`<rect id="mcu" x="24" y="120" width="116" height="100" rx="10" fill="#121d48" stroke="#eef2ff" stroke-width="2.5"/>`+tx(82,160,'微控制器','labz')+tx(82,184,'GPIO','lab')+term(140,170)+cp('mot',300,90,90,S.M)+tx(300,96,'M','pol')+`<g id="fan" transform="translate(372 90)"><g id="fanr"><path d="M0,0 C6,-18 18,-20 20,-14 C14,-8 6,-4 0,0 M0,0 C12,14 6,26 0,24 C0,16 0,8 0,0 M0,0 C-18,4 -22,-8 -18,-12 C-12,-8 -6,-4 0,0" fill="#4fc1c6" opacity=".9"/></g><circle r="4" fill="#eef2ff"/></g>`+cp('rg',190,170,0,S.R)+MOS('q',270,170)+gnd(300,232)+tx(190,200,'閘極電阻','lab')+tx(318,96,'','lab','','start')+tx(340,138,'汲極 D','lab','','start')+tx(340,214,'源極 S','lab','','start')+tx(250,222,'閘極 G','lab','','end')+tx(200,108,'','val','tG')+tx(420,180,'','big','tI','start'),
+ upd(st){const vth=1.5,on=st.vg>vth,rds=on?.05+60*Math.exp(-(st.vg-vth)*3.2):1e9,I=on?12/(24+rds):0,Pq=I*I*(on?rds:0);
+  el('qch').classList.toggle('on',on);setT('tG','V_GS = '+fV(st.vg));setT('tI',fI(I));
+  st.spd=I/.5;flow('f',I,.5);
+  rd([['馬達電流',fI(I),I>.45?'good':''],['MOSFET 導通電阻',on?fR(rds):'很大（關）'],['MOSFET 發熱',fP(Pq),Pq>.5?'warn':'']])},
+ tick(st,dt){if(!st.spd)return false;st.a=(st.a+dt*720*st.spd)%360;const f=el('fanr');if(f)f.setAttribute('transform',`rotate(${st.a.toFixed(1)})`);return false},
+ steps:[
+  {ids:['mcu'],zh:'左邊是微控制器（例如 Arduino 或 ESP32）。它的 GPIO 腳位只能輸出 0 V 或 3.3 V，電流也只有幾毫安。',de:'Links der Mikrocontroller (z. B. Arduino, ESP32). Sein GPIO-Pin liefert nur 0 V oder 3,3 V und wenige Milliampere.'},
+  {ids:['q'],zh:'NMOS 有三個端點：閘極 G、汲極 D、源極 S。源極接地，汲極接到馬達，這種接法叫做「低側開關」。',de:'Der NMOS hat Gate G, Drain D und Source S. Source an Masse, Drain an den Motor – ein „Low-Side-Schalter“.'},
+  {ids:['rg','q'],zh:'閘極和通道之間有一層絕緣的氧化層，所以閘極幾乎不吃電流。微控制器只要提供「電壓」就能控制它。',de:'Zwischen Gate und Kanal liegt isolierendes Oxid; das Gate zieht praktisch keinen Strom. Der Mikrocontroller muss nur Spannung liefern.'},
+  {ids:['q','f'],set:{vg:3.3},zh:'V_GS 超過臨界電壓（這顆大約 1.5 V），通道打開，電流從 12 V 經過馬達和 MOSFET 流到地，馬達開始轉。',de:'Über der Schwellenspannung (hier ca. 1,5 V) öffnet der Kanal: Strom fließt von 12 V über Motor und MOSFET nach Masse, der Motor dreht.'},
+  {ids:['q'],set:{vg:2},zh:'慢慢拉滑桿到 2 V 左右：MOSFET 只開一半，導通電阻很大，自己會很燙。所以當開關用的時候，要讓它「完全打開」或「完全關掉」。',de:'Zieh den Regler auf etwa 2 V: Der MOSFET ist halb offen, hat großen Widerstand und wird heiß. Als Schalter soll er ganz an oder ganz aus sein.'}],
+ app:{t:'Arduino 控制風扇、LED 燈條、電動車',tde:'Lüfter, LED-Streifen, E-Auto',zh:'用 Arduino 控制 12 V 的風扇或 LED 燈條，就是這個電路。快速地開關（PWM），平均電流就能調整轉速或亮度。電動車的馬達控制器裡，也是用很多大功率 MOSFET 或 IGBT 做同樣的事。',de:'Genau diese Schaltung steuert einen 12-V-Lüfter oder LED-Streifen am Arduino. Schnelles Ein- und Ausschalten (PWM) regelt Drehzahl oder Helligkeit. Im E-Auto erledigen große Leistungs-MOSFETs oder IGBTs dasselbe.'},
+ vocab:[['微控制器','wéikòngzhìqì','Mikrocontroller'],['閘極','zhájí','Gate'],['汲極','jíjí','Drain'],['源極','yuánjí','Source'],['臨界電壓','línjiè diànyā','Schwellenspannung'],['導通電阻','dǎotōng diànzǔ','Einschaltwiderstand'],['低側開關','dīcè kāiguān','Low-Side-Schalter']],
+ quiz:[{q:'為什麼 MOSFET 只開一半的時候會很燙？',o:['導通電阻很大，電流又不小，P = I²R 很大','因為閘極電流太大','因為馬達反轉','因為 12 V 太高'],a:0,ex:'完全打開時電阻很小，完全關掉時電流是零，兩種情況發熱都很少。'}]});
+
+/* 9 CMOS inverter */
+MODS.push({id:'cmos',t:'CMOS 反相器',de:'Der CMOS-Inverter',goal:'一顆 PMOS 加一顆 NMOS，就是數位電路最基本的單元。所有 CPU 都由數十億個這種結構組成。',goalde:'Ein PMOS plus ein NMOS – die Grundzelle der Digitaltechnik. Jede CPU besteht aus Milliarden davon.',
+ ctl:[{type:'btns',b:[['0','輸入 0'],['1','輸入 1']]},{k:'vi',type:'range',lab:'輸入電壓 V_in',min:0,max:1.8,step:.01,v:0,f:fV}],
+ act(st,a){st.vi=a==='1'?1.8:0;syncCtl()},
+ svg:()=>rail(300,40,'V_DD = 1.8 V')+w('300,40 300,60')+w('300,140 300,180')+w('300,160 420,160')+w('240,100 210,100 210,220 240,220')+w('210,160 92,160')+fl('fu','300,40 300,84 278,84 278,116 300,116 300,160')+fl('fd','300,160 300,204 278,204 278,236 300,236 300,262')+MOS('p',270,100,true)+MOS('n',270,220)+gnd(300,260)+dot(300,160)+dot(210,160)+term(86,160)+term(426,160)+tx(86,140,'V_in','labz')+tx(426,140,'V_out','labz')+tx(340,96,'PMOS','lab','','start')+tx(340,226,'NMOS','lab','','start')+tx(86,196,'','val','tVi')+tx(470,175,'','big','tO','middle')+tx(426,196,'','val','tVo'),
+ upd(st){const VDD=1.8,vt=.45,vi=st.vi,nOn=vi>vt,pOn=VDD-vi>vt,vo=VDD/(1+Math.exp((vi-.9)*14)),isc=nOn&&pOn?Math.pow(Math.min(vi-vt,VDD-vi-vt),2):0;
+  el('pch').classList.toggle('on',pOn);el('nch').classList.toggle('on',nOn);
+  setT('tVi',fV(vi));setT('tVo',fV(vo));setT('tO',vo>1.2?'1':vo<.6?'0':'?');
+  flow('fu',pOn&&!nOn?1:pOn?isc*4+.05:0,1);flow('fd',nOn&&!pOn?1:nOn?isc*4+.05:0,1);
+  const fu=el('fu'),fd=el('fd');fu.style.stroke=fd.style.stroke=isc>0?'#ff9a86':'';
+  rd([['PMOS',pOn?'導通':'截止',pOn?'good':''],['NMOS',nOn?'導通':'截止',nOn?'good':''],['短路電流',isc>0?'有（耗電）':'幾乎沒有',isc>0?'warn':'']]);
+  const p=[],q=[];for(let i=0;i<=90;i++){const x=1.8*i/90;p.push([x,VDD/(1+Math.exp((x-.9)*14))]);const a=x>vt&&VDD-x>vt?Math.pow(Math.min(x-vt,VDD-x-vt),2):0;q.push([x,a*4])}
+  chart({x0:0,x1:1.8,y0:0,y1:1.9,yt:[0,.9,1.8],xl:'V_in [V]',yl:'V_out [V]',ser:[{c:'#ff9a86',w:1.5,d:1,p:q},{c:'#4fc1c6',p}],pt:[vi,vo]})},
+ steps:[
+  {ids:['p'],zh:'上面是 PMOS，閘極前面有一個小圓圈，表示「閘極是低電壓的時候才導通」。它的源極接到 V_DD。',de:'Oben der PMOS – der kleine Kreis am Gate heißt: leitet, wenn das Gate niedrig ist. Seine Source hängt an V_DD.'},
+  {ids:['n'],zh:'下面是 NMOS，閘極是高電壓的時候才導通。它的源極接地。',de:'Unten der NMOS – leitet, wenn das Gate hoch ist. Seine Source liegt an Masse.'},
+  {ids:['p','n'],zh:'兩個閘極接在一起當輸入，兩個汲極接在一起當輸出。',de:'Beide Gates zusammen bilden den Eingang, beide Drains zusammen den Ausgang.'},
+  {ids:['fu','fd'],set:{vi:0},zh:'輸入 0：PMOS 導通、NMOS 截止，輸出被拉到 V_DD，是 1。輸入 1：剛好相反，輸出被拉到地，是 0。所以它叫做「反相器」。',de:'Eingang 0: PMOS an, NMOS aus → Ausgang auf V_DD = 1. Eingang 1: umgekehrt → Ausgang an Masse = 0. Daher „Inverter“.'},
+  {ids:['p','n'],set:{vi:.9},zh:'把滑桿拉到中間（大約 0.9 V）：兩顆都有一點導通，電流直接從 V_DD 流到地。這就是切換時的耗電。穩定的時候總有一顆是關的，所以靜態功耗幾乎是零。',de:'Regler in die Mitte (ca. 0,9 V): Beide leiten etwas, Strom fließt direkt von V_DD nach Masse – Verlust beim Umschalten. Im Ruhezustand ist immer einer aus, daher fast keine statische Leistung.'}],
+ app:{t:'CPU、手機晶片',tde:'CPU, Smartphone-Chip',zh:'手機晶片裡有上百億顆電晶體，用 CMOS 組成反相器、NAND、NOR 等邏輯閘。例如 NAND 是兩顆 PMOS 並聯加兩顆 NMOS 串聯。台積電的先進製程，就是把這些電晶體做得越來越小、越來越省電。',de:'Ein Smartphone-Chip enthält über zehn Milliarden Transistoren, verschaltet als Inverter, NAND, NOR … Ein NAND: zwei PMOS parallel, zwei NMOS in Reihe. Fortschrittliche Prozesse wie bei TSMC machen sie immer kleiner und sparsamer.'},
+ vocab:[['反相器','fǎnxiàngqì','Inverter'],['邏輯閘','luójízhá','Logikgatter'],['導通','dǎotōng','leitend'],['截止','jiézhǐ','gesperrt'],['靜態功耗','jìngtài gōnghào','statische Verlustleistung'],['製程','zhìchéng','Fertigungsprozess']],
+ quiz:[{q:'CMOS 反相器輸入是 0 的時候，哪一顆電晶體導通？',o:['PMOS','NMOS','兩顆都導通','兩顆都截止'],a:0,ex:'PMOS 在閘極低電壓時導通，把輸出拉到 V_DD。'}]});
+
+/* 10 DRAM */
+const VDD=1.1,CS=15,CB=60,TL=100;
+MODS.push({id:'dram',t:'DRAM 記憶體單元（1T1C）',de:'Die DRAM-Speicherzelle (1T1C)',goal:'一顆電晶體加一個電容器，就能存一個位元。看看寫入、漏電、讀取和更新是怎麼運作的。',goalde:'Ein Transistor plus ein Kondensator speichern ein Bit. Sieh dir Schreiben, Leckage, Lesen und Auffrischen an.',
+ init:{vsn:0,bit:null,tm:0,since:0,bl:.55,wl:0,hist:[[0,0]],last:null},
+ ctl:[{type:'btns',b:[['w1','寫入 1'],['w0','寫入 0'],['wait','經過 20 ms'],['read','讀取'],['ref','更新（refresh）']]}],
+ act(st,a){const log=(z,d)=>{st.last={z,d}};st.wl=1.2;
+  if(a==='w1'||a==='w0'){const b=a==='w1'?1:0;st.bl=b?VDD:0;st.vsn=st.bl;st.bit=b;st.since=0;log(`字元線打開，位元線接到 ${b?'V_DD':'0 V'}，把 ${b} 寫進電容器。`,`Wortleitung an, Bitleitung auf ${b?'V_DD':'0 V'}: ${b} wird in den Kondensator geschrieben.`)}
+  else if(a==='wait'){st.wl=0;st.tm+=20;st.since+=20;st.vsn*=Math.exp(-20/TL);st.bl=.55;log(`經過 20 ms：電荷慢慢漏掉，儲存節點電壓掉到 ${fV(st.vsn)}。`,`20 ms vergehen: Ladung leckt, die Spannung am Speicherknoten fällt auf ${fV(st.vsn)}.`)}
+  else{const pre=.55,dv=CS/(CS+CB)*(st.vsn-pre),r=dv>.005?1:dv<-.005?0:(Math.random()<.5?1:0),bad=st.bit!==null&&r!==st.bit;
+   st.bl=r?VDD:0;st.vsn=st.bl;
+   if(a==='read')log(`位元線先預充到 V_DD/2，打開字元線：電荷分享讓位元線只變了 ${(dv*1000).toFixed(0)} mV。感測放大器把它放大，讀到 ${r}，再寫回去。${bad?'可是原本存的是 '+st.bit+'——資料遺失了！':''}`,`Bitleitung auf V_DD/2 vorgeladen, Wortleitung an: Ladungsteilung ändert sie nur um ${(dv*1000).toFixed(0)} mV. Der Leseverstärker verstärkt, liest ${r} und schreibt zurück.${bad?' Gespeichert war aber '+st.bit+' – Daten verloren!':''}`);
+   else log(`更新：讀出來再寫回去，電容器又充滿了（${r}）。${bad?'太晚更新，資料已經錯了！':''}`,`Auffrischen: lesen und zurückschreiben, der Kondensator ist wieder voll (${r}).${bad?' Zu spät – die Daten waren schon falsch!':''}`);
+   if(st.bit===null)st.bit=r;else if(bad)st.bit=r;st.since=0}
+  st.hist.push([st.tm,st.vsn]);if(st.hist.length>60)st.hist.shift()},
+ svg:()=>w('60,60 470,60','wl')+w('400,40 400,262','blw')+w('200,150 170,150 170,60')+w('260,110 260,90 400,90')+w('260,190 260,210')+fl('fw','400,90 260,90 260,134 238,134 238,166 260,166 260,205')+fl('fr','260,205 260,166 238,166 238,134 260,134 260,90 400,90')+MOS('q',230,150)+cp('cap',260,240,90,S.C)+dot(170,60)+dot(400,90)+dot(260,200)+`<polygon id="sa" points="386,262 414,262 400,286" fill="none" stroke="#eef2ff" stroke-width="2.5"/>`+tx(66,50,'字元線 WL','labz','','start')+tx(410,30,'位元線 BL','labz','','start')+tx(250,206,'儲存節點 SN','lab','','end')+tx(250,290,'cell plate = V_DD/2','lab','','end')+tx(420,282,'感測放大器','lab','','start')+`<rect x="300" y="214" width="16" height="52" rx="3" fill="none" stroke="#26336b" stroke-width="2"/><rect id="cq" x="302" y="264" width="12" height="0" rx="2" fill="#4fc1c6"/>`+tx(326,246,'','val','tSN','start')+tx(410,130,'','val','tBL','start')+tx(250,50,'','lab','tWL','start')+tx(110,150,'','big','tBit','middle'),
+ upd(st){el('wl').classList.toggle('act',st.wl>0);el('qch').classList.toggle('on',st.wl>0);setT('tWL',st.wl>0?'WL 打開':'WL 關閉');
+  setT('tSN',fV(st.vsn));setT('tBL','V_BL = '+fV(st.bl));setT('tBit',st.bit===null?'—':'存的是 '+st.bit);
+  const h=48*st.vsn/VDD;el('cq').setAttribute('y',(264-h).toFixed(1));el('cq').setAttribute('height',h.toFixed(1));
+  el('cq').setAttribute('fill',st.bit===1&&st.vsn<.6?'#ff9a86':'#4fc1c6');
+  flow('fw',st.wl>0&&st.bl>st.vsn-.001&&st.bl>.6?1:0,1);flow('fr',st.wl>0&&st.bl<.3?1:0,1);
+  const L=st.last;$('#log').innerHTML=L?`${sub(esc(L.z))}<div class="de tr">${sub(esc(L.d))}</div>`:'先按「寫入 1」，再按幾次「經過 20 ms」，然後讀取。<div class="de tr">Erst „寫入 1“ (1 schreiben), dann mehrmals „20 ms“, dann lesen.</div>';
+  rd([['距上次寫入／更新',st.since+' ms',st.since>=64?'warn':''],['儲存節點電壓',fV(st.vsn),st.bit===1&&st.vsn<.6?'warn':''],['讀取時的訊號',((CS/(CS+CB))*(st.vsn-.55)*1000).toFixed(0)+' mV']]);
+  const t1=Math.max(100,st.tm+20);chart({x0:Math.max(0,t1-200),x1:t1,y0:0,y1:1.2,yt:[0,.55,1.1],xl:'時間 [ms]',yl:'V_SN [V]',ser:[{c:'#4fc1c6',p:st.hist.map(([t,v])=>[Math.max(Math.max(0,t1-200),t),v])}],hl:[{y:.55,t:'V_DD/2：低於這條線就讀成 0',b:1}],pt:[st.tm,st.vsn]})},
+ tick(st,dt){if(st.wl>0){st.wl-=dt;return st.wl<=0}return false},
+ steps:[
+  {ids:['wl'],zh:'橫的是字元線（WL），接到同一列所有電晶體的閘極。打開字元線，就選中這一列。',de:'Waagrecht: die Wortleitung (WL), verbunden mit den Gates einer ganzen Zeile. WL an = Zeile ausgewählt.'},
+  {ids:['blw'],zh:'直的是位元線（BL），接到電晶體的汲極，用來寫入和讀出資料。',de:'Senkrecht: die Bitleitung (BL) am Drain – darüber wird geschrieben und gelesen.'},
+  {ids:['q','cap'],zh:'電晶體的源極接到電容器，這個節點叫做儲存節點（SN）。電容器的另一端是 cell plate，接在 V_DD/2。電荷 Q = C_s · V_SN 就是資料。',de:'Die Source führt zum Kondensator – dieser Knoten ist der Speicherknoten (SN). Die andere Seite, die Cell Plate, liegt auf V_DD/2. Die Ladung Q = C_s · V_SN ist das Datum.'},
+  {ids:['cap'],zh:'電容器只有大約 15 fF，電荷會慢慢漏掉。按幾次「經過 20 ms」，看電壓怎麼往下掉。',de:'Der Kondensator hat nur etwa 15 fF, die Ladung leckt langsam weg. Drück mehrmals „20 ms“ und beobachte die Spannung.'},
+  {ids:['sa','blw'],zh:'讀取的時候，位元線先預充到 V_DD/2，再打開字元線。位元線的電容大很多，所以只會變化一百毫伏左右，要靠感測放大器放大。讀取會破壞原本的電荷，所以一定要寫回去。',de:'Beim Lesen wird die Bitleitung auf V_DD/2 vorgeladen, dann WL an. Die Bitleitung ist viel größer, sie ändert sich nur um ca. 100 mV – der Leseverstärker verstärkt. Lesen zerstört die Ladung, also wird zurückgeschrieben.'},
+  {ids:['q','cap'],zh:'如果等太久（超過 64 ms），電壓掉到 V_DD/2 以下，1 就會被讀成 0。所以 DRAM 必須定期更新，這就是「動態」的意思。',de:'Wartet man zu lange (über 64 ms), fällt die Spannung unter V_DD/2 und eine 1 wird als 0 gelesen. Darum muss DRAM regelmäßig aufgefrischt werden – das „dynamisch“.'}],
+ app:{t:'電腦的主記憶體（DDR4 / DDR5）',tde:'Arbeitsspeicher (DDR4 / DDR5)',zh:'一顆 16 Gb 的 DRAM 晶片有超過 170 億個這種單元。DDR4 規定每個單元在 64 ms 內都要更新一次（DDR5 縮短到 32 ms），記憶體控制器會一直在背景發出更新指令。CPU 裡的快取則用 SRAM：每個位元六顆電晶體，比較快但比較大。',de:'Ein 16-Gbit-DRAM-Chip hat über 17 Milliarden solcher Zellen. DDR4 verlangt, dass jede Zelle innerhalb von 64 ms aufgefrischt wird (DDR5: 32 ms); der Speichercontroller schickt ständig Refresh-Befehle. Der CPU-Cache nutzt SRAM: sechs Transistoren pro Bit, schneller, aber größer.'},
+ vocab:[['字元線','zìyuánxiàn','Wortleitung'],['位元線','wèiyuánxiàn','Bitleitung'],['儲存節點','chǔcún jiédiǎn','Speicherknoten'],['感測放大器','gǎncè fàngdàqì','Leseverstärker'],['預充','yùchōng','vorladen'],['更新','gēngxīn','auffrischen (Refresh)'],['漏電','lòudiàn','Leckstrom']],
+ quiz:[{q:'為什麼 DRAM 讀取以後一定要把資料寫回去？',o:['因為讀取時電荷分享到位元線，原本的電荷被破壞了','因為字元線會壞掉','因為電晶體需要休息','因為 cell plate 會改變'],a:0,ex:'讀取是破壞性的：電容器的電荷和位元線分享，所以感測放大器放大後要寫回去。'},{q:'為什麼叫「動態」隨機存取記憶體？',o:['電荷會漏掉，必須定期更新','它可以隨時移動位置','它用交流電','它只在開機時運作'],a:0,ex:'存在電容器上的電荷會慢慢漏掉，所以要定期讀出來再寫回去。'}]});
+
+/* ---------- progress ---------- */
+let PROG=store.get('prog',{done:{},q:{}});let DB=null,PPATH='';
+function saveProg(){store.set('prog',PROG);if(DB){clearTimeout(saveProg.t);saveProg.t=setTimeout(()=>DB.doc(PPATH).set(JSON.parse(JSON.stringify(PROG))).catch(()=>{}),800)}}
+(async()=>{const [db,u]=await Promise.all([use('db'),use('user')]);let id=null;try{id=u&&await u.id()}catch(e){}if(!db||!id)return;DB=db;PPATH='data/users/'+id+'/progress';
+ try{const s=await db.doc(PPATH).get();if(s.exists){const r=s.data();PROG={done:{...(r.done||{}),...PROG.done},q:{...(r.q||{}),...PROG.q}};store.set('prog',PROG);navR();if(CUR)renderLower()}}catch(e){}})();
+
+/* ---------- rendering ---------- */
+let CUR=null,ST={},STEP=0;
+function navR(){$('#path').innerHTML=MODS.map((m,i)=>`<a href="#${m.id}" class="${CUR===m?'cur':''}${PROG.done[m.id]?' done':''}"${CUR===m?' aria-current="page"':''}><b>${PROG.done[m.id]?'✓':i+1}</b><span>${m.t.split('：')[0]}</span><small>${m.de.split(':')[0]}</small></a>`).join('');const n=$('#path'),c=n.querySelector('.cur');if(c)n.scrollLeft=c.offsetLeft-n.offsetLeft-40}
+function ctlHTML(m){return (m.ctl||[]).map(c=>c.type==='range'?`<div class="sl" data-k="${c.k}"><label for="c-${c.k}"><span>${sub(c.lab)}</span><output id="o-${c.k}"></output></label><input type="range" id="c-${c.k}" min="${c.log?Math.log10(c.min):c.min}" max="${c.log?Math.log10(c.max):c.max}" step="${c.log?.01:c.step}"></div>`:c.type==='seg'?`<div class="seg" data-k="${c.k}"><span>${c.lab}</span><div>${c.opts.map(([v,l])=>`<button type="button" data-seg="${c.k}" data-v="${v}">${l}</button>`).join('')}</div></div>`:`<div class="btns">${c.b.map(([a,l])=>`<button type="button" data-act="${a}">${l}</button>`).join('')}</div>`).join('')}
+function syncCtl(){const m=CUR;(m.ctl||[]).forEach(c=>{if(c.type==='range'){const i=el('c-'+c.k);i.value=c.log?Math.log10(ST[c.k]):ST[c.k];el('o-'+c.k).textContent=c.f(ST[c.k]);i.closest('.sl').style.display=c.show&&!c.show(ST)?'none':''}else if(c.type==='seg'){document.querySelectorAll(`[data-seg="${c.k}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ST[c.k]))}})}
+let KEY=null;
+function drawSch(){const m=CUR;KEY=m.key?m.key(ST):'';const sv=$('#sch');sv.setAttribute('viewBox',m.vb||'0 0 520 300');sv.innerHTML=m.svg(ST);applyStep()}
+function update(){const m=CUR;if(m.key&&m.key(ST)!==KEY){if(m.reset)m.reset();drawSch()}if(m.reset&&ST._dirty){m.reset();ST._dirty=0}syncCtl();m.upd(ST)}
+function applyStep(){document.querySelectorAll('#sch .hl').forEach(e=>e.classList.remove('hl'));const s=CUR.steps&&CUR.steps[STEP];if(!s)return;s.ids.forEach(id=>{const e=el(id);if(e)e.classList.add('hl')});
+ $('#stz').innerHTML=sub(esc(s.zh));$('#stde').innerHTML=sub(esc(s.de));$('#stn').textContent=`第 ${STEP+1} 步 / 共 ${CUR.steps.length} 步`;$('#sp').disabled=STEP===0;$('#sn').disabled=STEP===CUR.steps.length-1}
+function renderLower(){const m=CUR;
+ $('#lower').innerHTML=`<div><h3>生詞</h3><p class="de">Antippen zum Anhören</p><div class="voc">${m.vocab.map(([z,p,d])=>`<button type="button" class="vb" data-say="${esc(z)}"><span><b>${z}</b><br><span class="py">${p}</span></span><span class="dd">${d}</span></button>`).join('')}</div></div>
+ <div><h3>小測驗</h3><p class="de">Alle richtig = Lektion abgeschlossen</p>${m.quiz.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${sub(q.q)}</p><div class="opts">${q.o.map((o,j)=>[Math.random(),`<button type="button" class="opt" data-qi="${i}" data-o="${j}">${sub(o)}</button>`]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')}</div><p class="ex" hidden>${sub(q.ex)}</p></div>`).join('')}</div>
+ <div><h3>問 Claude</h3><p class="de">Frage zu dieser Schaltung – Claude sieht die aktuellen Einstellungen.</p><form id="askf" autocomplete="off"><textarea id="askq" aria-label="問題" placeholder="例如：如果把電阻拿掉會怎樣？"></textarea><button class="btn pri" style="margin-top:8px">提問</button></form><div id="asks"></div></div>`;
+ $('#askq').value=store.get('draft_'+m.id,'');
+ Object.entries(PROG.q[m.id]||{}).forEach(([i,o])=>markQ(+i,+o));
+}
+function markQ(i,o){const q=CUR.quiz[i],box=document.querySelector(`.q[data-q="${i}"]`);if(!q||!box)return;box.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.o;b.classList.remove('ok','no');if(j===q.a)b.classList.add('ok');else if(j===o)b.classList.add('no')});box.querySelector('.ex').hidden=false}
+function render(id){
+ const m=MODS.find(x=>x.id===id)||MODS[0];CUR=m;STEP=0;navR();
+ const n=MODS.indexOf(m)+1;
+ let body;
+ if(m.custom){body=`<div class="sym-grid">${SYMS.map((s,i)=>`<button type="button" class="sym" data-sym="${i}">${symSVG(s.k)}<b>${s.zh}</b><span class="py">${s.py}</span><span class="dd">${s.de}</span><span class="ex2">例子：${s.ex}<span class="de tr"> · ${s.exde}</span></span></button>`).join('')}</div>
+  <div class="quizbox"><div id="sqv"></div><div><h3>符號測驗</h3><p class="de">Welches Bauteil ist das?</p><div class="opts" id="sqo"></div><p id="sqr" class="ex"></p><button type="button" class="btn pri" id="sqn">下一題</button></div></div>`}
+ else body=`<div class="stage"><div class="schp"><svg id="sch" role="img" aria-label="${m.t} 電路圖"></svg><div class="stepper"><div class="sthd"><b>怎麼讀這張圖</b><span class="de" id="stn"></span><div class="stnav"><button type="button" class="btn" id="sp">上一步</button><button type="button" class="btn pri" id="sn">下一步</button><button type="button" class="spk" id="sS">${SPK}朗讀</button></div></div><p class="stz" id="stz"></p><p class="de tr" id="stde"></p></div></div>
+  <div class="side"><div class="ctl" id="ctls">${ctlHTML(m)}</div><div class="read" id="read"></div>${m.id==='dram'?'<div id="log"></div>':''}<svg id="ch" hidden role="img" aria-label="圖表"></svg><div class="app"><h3>實際應用：${m.app.t}<small>${m.app.tde}</small></h3><p>${sub(m.app.zh)}</p><p class="de tr">${sub(m.app.de)}</p></div></div></div>`;
+ $('#main').innerHTML=`<section class="band mod"><div class="wrap"><p class="kick">第 ${n} 課 / 共 ${MODS.length} 課</p><h2>${m.t}</h2><p class="de">${m.de}</p><p class="goal">${m.goal} ${sb(m.goal)}</p><p class="de tr">${m.goalde}</p>${body}</div></section><section class="band"><div class="wrap"><div class="lower" id="lower"></div>${MODS[n]?`<p class="next"><a class="btn pri" href="#${MODS[n].id}">下一課：${MODS[n].t}</a></p>`:''}</div></section>`;
+ renderLower();
+ if(m.custom){symQ();return}
+ ST={...JSON.parse(JSON.stringify(m.init||{}))};(m.ctl||[]).forEach(c=>{if(c.k)ST[c.k]=c.v});if(m.reset)m.reset();
+ drawSch();syncCtl();m.upd(ST);
+ $('#ctls').addEventListener('input',e=>{const i=e.target;if(i.type!=='range')return;const k=i.id.slice(2),c=m.ctl.find(x=>x.k===k);ST[k]=c.log?Math.pow(10,+i.value):+i.value;update()});
+ const go=d=>{const n=STEP+d;if(!m.steps[n])return;STEP=n;const p=m.steps[n].set;if(p){Object.assign(ST,p);ST._dirty=1;update()}applyStep()};$('#sp').onclick=()=>go(-1);$('#sn').onclick=()=>go(1);
+ $('#sS').onclick=()=>say(m.steps[STEP].zh);
+ chObs.disconnect();chObs.observe($('.side'));
+}
+const chObs=new ResizeObserver(()=>{if(CUR&&!CUR.custom&&$('#ch')&&!$('#ch').hasAttribute('hidden'))CUR.upd(ST)});
+
+/* symbol quiz */
+let SQ=null,SQS=store.get('sqs',{r:0,n:0});
+function symQ(){const i=Math.floor(Math.random()*SYMS.length),opts=[i];while(opts.length<4){const j=Math.floor(Math.random()*SYMS.length);if(!opts.includes(j))opts.push(j)}opts.sort(()=>Math.random()-.5);SQ={i,opts,done:false};
+ $('#sqv').innerHTML=symSVG(SYMS[i].k);$('#sqo').innerHTML=opts.map(j=>`<button type="button" class="opt" data-sq="${j}">${SYMS[j].zh}</button>`).join('');$('#sqr').textContent=`答對 ${SQS.r} / ${SQS.n}`}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s!==undefined)return say(SAY[+b.dataset.s]);
+ if(b.dataset.say)return say(b.dataset.say);
+ if(b.dataset.seg){ST[b.dataset.seg]=b.dataset.v;ST._dirty=1;update();return}
+ if(b.dataset.act){CUR.act(ST,b.dataset.act);update();return}
+ if(b.dataset.sym!==undefined)return say(SYMS[+b.dataset.sym].zh);
+ if(b.dataset.sq!==undefined&&SQ&&!SQ.done){SQ.done=true;const j=+b.dataset.sq,ok=j===SQ.i;SQS.n++;if(ok)SQS.r++;store.set('sqs',SQS);document.querySelectorAll('[data-sq]').forEach(x=>{if(+x.dataset.sq===SQ.i)x.classList.add('ok')});if(!ok)b.classList.add('no');$('#sqr').textContent=`${ok?'答對了！':'正確答案：'+SYMS[SQ.i].zh} · ${SYMS[SQ.i].de} · 答對 ${SQS.r} / ${SQS.n}`;say(SYMS[SQ.i].zh);if(SQS.r>=5&&!PROG.done.symbols){PROG.done.symbols=1;saveProg();navR()}return}
+ if(b.id==='sqn')return symQ();
+ if(b.dataset.qi!==undefined){const i=+b.dataset.qi,o=+b.dataset.o;markQ(i,o);PROG.q[CUR.id]={...(PROG.q[CUR.id]||{}),[i]:o};const all=CUR.quiz.every((q,k)=>PROG.q[CUR.id][k]===q.a);if(all)PROG.done[CUR.id]=1;saveProg();navR();return}
+});
+document.addEventListener('submit',async e=>{if(e.target.id!=='askf')return;e.preventDefault();const q=$('#askq').value.trim(),out=$('#asks');if(!q)return;
+ const sample=await sampleP;if(!sample){out.innerHTML='<p class="err">需要在 claude.ai 上開啟這個頁面才能問 Claude。</p>';return}
+ const m=CUR,state=JSON.stringify(Object.fromEntries(Object.entries(ST).filter(([k,v])=>k!=='hist'&&k!=='_dirty'&&typeof v!=='object')));
+ const box=document.createElement('div');box.className='ans';box.textContent='Claude 正在想…';out.prepend(box);
+ try{const r=await sample(`You are a patient electronics tutor for a German native speaker who is learning electronics and Mandarin as used in Taiwan (Mandarin level about B1).
+Current lesson: "${m.t}" (${m.de}). Lesson goal: ${m.goal}
+Current settings of the interactive circuit (JSON): ${state}
+Learner's question: ${q}
+Answer in Taiwanese Mandarin with TRADITIONAL characters and Taiwan's terminology (電晶體, 閘極, 汲極, 源極, 電容器, 二極體 ...), in 2 to 4 short paragraphs, concrete and correct, with a real-world example if it helps. Write subscripts as V_GS. No markdown. Then a line containing only ---, then a German translation.`,{modelTier:'default',cache:false,onText:({text})=>{box.textContent=text.split(/\n-{3,}\n/)[0]}});
+  const [zh,de]=r.text.split(/\n\s*-{3,}\s*\n/);box.innerHTML=`<p class="q2" style="color:var(--teal)">問：${esc(q)}</p>${String(zh||'').split(/\n+/).filter(Boolean).map(p=>`<p>${sub(esc(p))}</p>`).join('')}${sb(zh)}${de?`<div class="de tr">${String(de).split(/\n+/).filter(Boolean).map(p=>`<p>${sub(esc(p))}</p>`).join('')}</div>`:''}`;if(CUR===m)$('#askq').value='';store.set('draft_'+m.id,'')}
+ catch(err){box.innerHTML=`<p class="err">${err&&err.code==='rate_limited'?'目前使用次數太多，請稍後再試。':err&&err.code==='not_granted'?'你沒有允許這個頁面使用 Claude。':'出了點問題，請再試一次。'}</p>`}});
+document.addEventListener('input',e=>{if(e.target.id==='askq')store.set('draft_'+CUR.id,e.target.value)});
+$('#showde').addEventListener('change',e=>document.body.classList.toggle('hide-de',!e.target.checked));
+
+/* ---------- loop & routing ---------- */
+let last=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(CUR&&CUR.tick&&!document.hidden){if(CUR.tick(ST,rm&&['rectifier','switch'].includes(CUR.id)?0:dt))CUR.upd(ST)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const route=ev=>{const id=location.hash.slice(1);render(MODS.some(m=>m.id===id)?id:(store.get('last','')||'symbols'));store.set('last',CUR.id);if(ev)$('#path').scrollIntoView({block:'start'})};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
